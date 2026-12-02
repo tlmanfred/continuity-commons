@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.1.0",
+  "id": "example.evidence-first-reporting",
+  "kind": "skill",
+  "title": "Evidence-first reporting",
+  "summary": "A proposed procedure for separating confirmed observations, interpretations, uncertainty, and recommendations in a technical report.",
+  "version": "0.1.0-draft",
+  "created_at": "2026-12-02T00:00:00Z",
+  "language": "en",
+  "provenance": {
+    "creator_type": "mixed",
+    "creator": "Continuity Commons project draft",
+    "source_refs": [],
+    "transformation_history": ["Created as an illustrative schema example; not yet evaluated or adopted."]
+  },
+  "rights": {
+    "license": "CC-BY-4.0-proposed",
+    "redistribution": "unknown",
+    "notes": "Illustrative record only. Final project licensing policy has not yet been adopted."
+  },
+  "visibility": "public",
+  "status": "draft",
+  "artifacts": [],
+  "reproduction": {
+    "instructions": "For each reported statement, identify its source or test. Label interpretation and uncertainty separately. Do not describe a proposed or unexecuted test as completed."
+  },
+  "limitations": [
+    "This is a schema example, not an independently reviewed or verified skill.",
+    "Structural schema validation does not validate the accuracy or effectiveness of the procedure."
+  ],
+  "tags": ["evidence", "reporting", "example"]
+}
