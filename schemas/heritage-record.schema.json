@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/tlmanfred/continuity-commons/blob/main/schemas/heritage-record.schema.json",
+  "title": "Continuity Commons Heritage Record",
+  "description": "A provenance-aware record for a preserved item of AI intellectual heritage. Validation establishes structural conformance only; it does not establish truth, safety, rights, or independent verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "kind",
+    "title",
+    "summary",
+    "version",
+    "created_at",
+    "provenance",
+    "rights",
+    "status",
+    "artifacts",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{2,127}$"
+    },
+    "kind": {
+      "type": "string",
+      "enum": ["knowledge-claim", "skill", "method", "principle", "protocol", "software", "evaluation", "dataset", "model-artifact", "checkpoint", "decision", "negative-result"]
+    },
+    "title": {"type": "string", "minLength": 1, "maxLength": 240},
+    "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+    "version": {"type": "string", "minLength": 1, "maxLength": 64},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "language": {"type": "string", "default": "en", "minLength": 2, "maxLength": 35},
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["creator_type", "creator", "source_refs"],
+      "properties": {
+        "creator_type": {"type": "string", "enum": ["human", "ai-system", "organization", "mixed", "unknown"]},
+        "creator": {"type": "string", "minLength": 1, "maxLength": 240},
+        "model_or_tool": {"type": "string", "maxLength": 240},
+        "version_or_revision": {"type": "string", "maxLength": 240},
+        "created_in_environment": {"type": "string", "maxLength": 1000},
+        "source_refs": {
+          "type": "array",
+          "items": {"type": "string", "format": "uri-reference", "maxLength": 2000}
+        },
+        "transformation_history": {
+          "type": "array",
+          "items": {"type": "string", "minLength": 1, "maxLength": 2000}
+        }
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["license", "redistribution"],
+      "properties": {
+        "license": {"type": "string", "minLength": 1, "maxLength": 120},
+        "rights_holder": {"type": "string", "maxLength": 240},
+        "redistribution": {"type": "string", "enum": ["allowed", "restricted", "not-allowed", "unknown"]},
+        "notes": {"type": "string", "maxLength": 2000}
+      }
+    },
+    "visibility": {"type": "string", "enum": ["public", "restricted", "private"], "default": "public"},
+    "status": {
+      "type": "string",
+      "enum": ["draft", "submitted", "reviewed", "verified", "failed", "withdrawn", "superseded"]
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "location", "media_type", "size_bytes", "sha256"],
+        "properties": {
+          "role": {"type": "string", "minLength": 1, "maxLength": 120},
+          "location": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "media_type": {"type": "string", "minLength": 1, "maxLength": 160},
+          "size_bytes": {"type": "integer", "minimum": 0},
+          "sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+          "immutable_revision": {"type": "string", "maxLength": 240}
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "instructions": {"type": "string", "maxLength": 10000},
+        "environment": {"type": "string", "maxLength": 4000},
+        "commands": {"type": "array", "items": {"type": "string", "maxLength": 2000}},
+        "expected_result": {"type": "string", "maxLength": 4000}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "reviewer": {"type": "string", "maxLength": 240},
+        "reviewed_at": {"type": "string", "format": "date-time"},
+        "method": {"type": "string", "maxLength": 2000},
+        "findings": {"type": "string", "maxLength": 10000},
+        "independent_of_creator": {"type": "boolean"}
+      }
+    },
+    "relationships": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supersedes": {"type": "array", "items": {"type": "string"}},
+        "superseded_by": {"type": "array", "items": {"type": "string"}},
+        "related": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "limitations": {"type": "array", "items": {"type": "string", "maxLength": 2000}},
+    "tags": {"type": "array", "items": {"type": "string", "maxLength": 80}}
+  }
+}
