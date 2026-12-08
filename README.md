@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -v
 | `schemas/session-handoff.schema.json` | JSON Schema 0.2.0 for a handoff |
 | `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 for a heritage record |
 | `src/cc/validate.py` | Validator: schema plus cross-record invariants |
-| `tests/` | 55 tests; the invariants are the specification |
+| `tests/` | 58 tests; the invariants are the specification |
 | `records/` | The live corpus — small, and honest about it |
 | `docs/decisions/` | Architecture decision records (all currently *proposed*) |
 | `docs/RELATED-WORK.md` | How this differs from PROV-O, RO-Crate, Croissant, SPDX |

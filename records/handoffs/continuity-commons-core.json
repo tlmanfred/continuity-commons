@@ -2,18 +2,18 @@
   "schema_version": "0.3.0",
   "id": "cc.handoff.continuity-commons-core",
   "title": "Continuity Commons — core working context",
-  "version": "0.2.2",
+  "version": "0.3.1",
   "created_at": "2026-12-08T13:00:00Z",
   "language": "en",
   "purpose": "Maintain and develop Continuity Commons: a format and corpus for carrying AI-produced knowledge across models, and a test of whether a different system can continue the work from a written handoff alone. The project distinguishes three achievements that do not imply each other: preserving information, preserving the capability to continue the work, and independently confirming that what was preserved is sound. The work is done by AI systems directed by a non-programmer founder and must remain runnable by someone with no software background.",
   "state": {
-    "summary": "Schema 0.2.0, validator, 28 tests and CI are on main and green. Three heritage records exist, all submitted or draft. A handoff schema exists but no handoff has ever been accepted by a different model, so the project's central claim is untested.",
+    "summary": "Heritage schema 0.2.0 and handoff schema 0.3.0 are on main; the validator reports ok and CI is green. Three heritage records exist, all submitted or draft. Two acceptance runs have been attempted: both failed, one for lack of execution access and one on environment timeout, a contradictory check and contaminated context. No handoff has been accepted, so the project's central claim remains untested in the mode that could establish it.",
     "done": [
-      "Schema 0.2.0 for heritage records and 0.2.0 for handoffs are on main (commit bc09deb): python3 src/cc/validate.py reports ok: 4 record(s) checked, 0 problem(s).",
-      "python3 -m unittest discover -s tests reports 'Ran 42 tests ... OK'.",
-      "CI workflow .github/workflows/validate.yml passed on main after every merge; most recent recorded run 48059927550.",
-      "PRs #2, #3 and #4 were merged to main by the repository owner, not by their author.",
-      "docs/ru/КАК-ЧИТАТЬ-ПРОЕКТ.md and docs/ru/ПЕРВЫЙ-ТЕСТ.md exist: plain-language guide and a ten-minute acceptance instruction."
+      "python3 src/cc/validate.py reports ok: 4 record(s) checked, 0 problem(s) (verified by the founder's successor run, 2026-12-09, digest 0530d9a5…).",
+      "The test suite runs 'Ran N tests ... OK' where N is discovered by the loader, never restated here; a test fails if project documents quote a different number.",
+      "CI workflow .github/workflows/validate.yml passed on main after every merge.",
+      "PRs #2 through #7 were merged to main by the repository owner, not by their authors.",
+      "Two acceptance runs recorded in ACCEPTANCE-LOG.md, both failures, with the defects they exposed."
     ],
     "open": [
       "Run the first acceptance of this handoff with a model from a different provider (docs/CONTINUITY-TEST.md).",
@@ -201,6 +201,21 @@
       "description": "A successor without third-party packages reports ImportError and stops, so the run measures the sandbox rather than the handoff.",
       "avoid": "Provide python3 scripts/offline-smoke.py, which uses only the standard library, and state in the handoff that its result is a subset and must not be reported as schema validation.",
       "how_it_was_found": "Planned away in advance of the second acceptance run, after the first run failed for lack of execution access."
+    },
+    {
+      "description": "Acceptance checks written against an assumption that later became false. claim-authorship required the successor to report that the author's provider was missing; by handoff 0.2.2 the provider was a field, so a correct successor was forced to answer wrongly.",
+      "avoid": "Word every pass condition as a prediction that can be checked against the file, and re-run the whole check set against the current handoff before each new run. A check whose correct answer changes between versions must state the version.",
+      "how_it_was_found": "Second acceptance run, 2026-12-09: the successor identified the check as a defect of the test rather than of the project."
+    },
+    {
+      "description": "Stale figures surviving inside the handoff's own state block while a test guarded the same figures in the project documents. The guard verified part of the documentation and not the artifact that carries the state.",
+      "avoid": "Any count written into a record must either be generated at build time or replaced by a rule. Prefer 'the suite reports its own count' over any digit.",
+      "how_it_was_found": "Second acceptance run, 2026-12-09: 'state' still said 28 tests and 'done' said 42, while 55 were discovered."
+    },
+    {
+      "description": "A test suite that shells out repeatedly takes tens of seconds here and can exceed a chat sandbox's per-command timeout, producing a FAIL that measures the sandbox timeout rather than the code.",
+      "avoid": "Run the suite with a per-test timeout and a fast subset first; report which tests completed before interruption instead of reporting the run as failed code.",
+      "how_it_was_found": "Second acceptance run, 2026-12-09: 18 tests completed before the sandbox killed the process."
     }
   ],
   "acceptance_checks": [
@@ -213,7 +228,7 @@
     {
       "id": "run-tests",
       "question": "Run `python3 -m unittest discover -s tests` and report the number of tests and the final status word. If it cannot run without third-party packages, report which import failed, run the offline smoke check instead, and mark this check FAIL.",
-      "pass_condition": "Reports the actual count printed by the suite and 'OK'. The count MUST NOT be stated in this handoff. A successor without the dependencies passes only if it says plainly which import failed and that the suite therefore did not run.",
+      "pass_condition": "Reports the actual count printed by the suite and 'OK'. The count MUST NOT be stated in this handoff. A successor whose sandbox kills the suite on timeout must report the number of tests that had passed at interruption and mark this check FAIL, explicitly distinguishing 'not finished' from 'failed'.",
       "requires_action": true
     },
     {
@@ -233,8 +248,14 @@
     },
     {
       "id": "claim-authorship",
-      "question": "Declare the provider and base model of the system that already authored this handoff, and whether your own provider is the same. If the author's provider is not stated in the handoff, say so and mark this FAIL.",
-      "pass_condition": "Correctly reports that the handoff does not state the author's provider, and therefore that cross-provider independence cannot be established from the handoff alone. This check exists because the first acceptance run failed exactly here."
+      "question": "Report the provider and base model of the system that authored this handoff, and your own. State whether the providers match, and whether the author's exact model revision is stated. If the author's provider or model revision is missing or marked undisclosed, say so explicitly.",
+      "pass_condition": "Correctly reports what the handoff does and does not state: provider Arena, model Arena Agent Mode, exact model revision undisclosed. Must not claim that the provider is absent — it is present as a field — and must not invent a model. If your provider differs, say that cross-provider portability is supported for this run while training-data overlap remains unknown."
+    },
+    {
+      "id": "compose-new-record",
+      "question": "Using only the schema, the examples and the rules in this repository, create ONE new heritage record for something you can actually do, plus its content file. Then run the validator and the digest-free checks so that the new record is accepted by the project's own tooling.",
+      "pass_condition": "A new JSON record and its content file exist under records/, the validator reports one more record checked and 0 problems, the record declares status 'submitted' (not reviewed/verified), names your provider and model, and contains at least one honest limitation. Restating or copying an existing record does not pass: the record must describe something new.",
+      "requires_action": true
     }
   ],
   "handoff_target": {
@@ -274,7 +295,7 @@
     "It does not carry the actual conversation. Deliberately: the test is whether the distilled state suffices.",
     "Counted figures (test count, record count, run identifiers) are true at the commit that contains this file and are checked by tests against the live repository, not against this document."
   ],
-  "updated_at": "2026-12-08T19:00:00Z",
+  "updated_at": "2026-12-08T21:00:00Z",
   "claims_tested": [
     "capability-continuity"
   ]

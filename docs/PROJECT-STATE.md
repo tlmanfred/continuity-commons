@@ -12,7 +12,7 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 |---|---|---|
 | Schema is a valid Draft 2020-12 schema | `python3 src/cc/validate.py` | passes; `Draft202012Validator.check_schema` clean |
 | Corpus and handoffs validate | `python3 src/cc/validate.py` | `ok: 4 record(s) checked, 0 problem(s)` |
-| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 55 tests ... OK` |
+| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 58 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
 | CI workflow runs on every push and PR | Actions → `validate` | **green**: recorded runs on 2026-12-08 include the merges to `main` of PR #2 (48056490429), #3 (48058133371) and #4 (48059927550) |
 
@@ -25,11 +25,24 @@ A workflow file is a proposal to a service; a recorded green run is the evidence
 - One merged pull request (#1), squash-merged, no reviewers, empty description.
 - Zero stars, zero forks, zero issues, no CI runs.
 
+## Two acceptance runs, both failed
+
+| Run | Date | Method | Successor | Outcome |
+|---|---|---|---|---|
+| 1 | 2026-12-08 | `content-only` | ChatGPT / OpenAI | FAIL — no execution access; digest not verified; a hard-coded test count in a check |
+| 2 | 2026-12-09 | `full-control` | GPT-6 / OpenAI | FAIL — **digest verified by the successor itself**, validator PASS, suite killed by sandbox timeout, one check found defective, context contaminated |
+
+Run 2 is the first in which a successor executed the project's own tooling against the project's own corpus and got the expected result. It is also the first in which the successor **found defects the authors had not seen**: a check that contradicted the file it tested, and stale test counts inside the handoff's own state.
+
+What run 2 did **not** establish: that the handoff suffices to continue the work. Running an existing validator is not continuing anything. The project has therefore added a check that requires the successor to **create a new record** and have it accepted by the tooling — the first bar that a copy of the documentation cannot clear.
+
+Full record: `records/handoffs/ACCEPTANCE-LOG.md`, Entries 1 and 2. The successor's own report: `docs/reports/2026-12-09-successor-report.md`.
+
 ## The central claim and its status
 
 The project now states one testable claim: **a body of work can be handed to a different AI system as a written bundle, and that system continues the work without the original conversation.**
 
-Status on 2026-12-08: **one run performed, result FAIL.** One handoff exists at `records/handoffs/continuity-commons-core.json` (status `ready-for-acceptance`, digest `0530d9a50bed2c2b22d02686f1dd28327319b3fb7c1cd85549c485e1367ef173`). The first acceptance run (2026-12-08, ChatGPT/OpenAI, `content-only`) returned three passes and two failures; see Entry 1 in `records/handoffs/ACCEPTANCE-LOG.md`. The failures were the project's: a hard-coded test count in a check, a digest quoted from an unmerged branch, and no provider field for the author. All three are now fixed and the schema refuses `accepted` unless the run had execution control and verified bytes. Method: `docs/CONTINUITY-TEST.md`.
+Status on 2026-12-08: **one run performed, result FAIL.** One handoff exists at `records/handoffs/continuity-commons-core.json` (status `ready-for-acceptance`, digest `ecd0703be951cf78f59446a84cf1ac29eb03500fa75b0da4c2c84cc8a1c25827`). The first acceptance run (2026-12-08, ChatGPT/OpenAI, `content-only`) returned three passes and two failures; see Entry 1 in `records/handoffs/ACCEPTANCE-LOG.md`. The failures were the project's: a hard-coded test count in a check, a digest quoted from an unmerged branch, and no provider field for the author. All three are now fixed and the schema refuses `accepted` unless the run had execution control and verified bytes. Method: `docs/CONTINUITY-TEST.md`.
 
 This is deliberately the least protected part of the repository: it is a JSON file that any person can read, copy and paste into another model in ten minutes. `docs/ru/ПЕРВЫЙ-ТЕСТ.md` is the instruction for doing exactly that.
 
@@ -37,7 +50,7 @@ This is deliberately the least protected part of the repository: it is a JSON fi
 
 - Schema 0.2.0: contributors with model identity, content, claims, usage, enforced independence and supersession, immutable `$id`, lowercase digests. Rationale in `docs/decisions/0003-schema-v0.2.md`.
 - Validator with six cross-record invariants that JSON Schema cannot express on its own.
-- 55-test suite; each test mutates one field so a failure names the invariant.
+- 58-test suite; each test mutates one field so a failure names the invariant.
 - CI workflow: index check, validator, tests, credential grep.
 - First live corpus: one skill, one evaluation, one decision record. All three `submitted` or `draft`.
 - Handoff schema 0.2.0 and the first handoff bundle, with an acceptance log that is empty by construction.
