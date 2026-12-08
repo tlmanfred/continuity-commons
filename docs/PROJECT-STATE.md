@@ -14,7 +14,7 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 | Corpus and handoffs validate | `python3 src/cc/validate.py` | `ok: 4 record(s) checked, 0 problem(s)` |
 | Test suite | `python3 -m unittest discover -s tests -v` | `Ran 42 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
-| CI workflow runs on every push and PR | Actions → `validate` | **green**: 5 runs recorded on 2026-12-08, including the merge to `main` (run 48056490429) |
+| CI workflow runs on every push and PR | Actions → `validate` | **green**: recorded runs on 2026-12-08 include the merges to `main` of PR #2 (48056490429), #3 (48058133371) and #4 (48059927550) |
 
 A workflow file is a proposal to a service; a recorded green run is the evidence. As of 2026-12-08 the workflow has run and passed on `main`. It has not yet caught a real defect in a record submitted by a stranger, which is the only test that matters.
 
@@ -29,7 +29,7 @@ A workflow file is a proposal to a service; a recorded green run is the evidence
 
 The project now states one testable claim: **a body of work can be handed to a different AI system as a written bundle, and that system continues the work without the original conversation.**
 
-Status on 2026-12-08: **untested.** One handoff exists at `records/handoffs/continuity-commons-core.json` (status `ready-for-acceptance`, digest `a9fc13ae32cf3174b4748cc022629f77b59822b4503d8349d71e6fcaefe45048`). No different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` contains no entries, and `tests/test_handoff.py` fails if an entry appears without a real run. Method: `docs/CONTINUITY-TEST.md`.
+Status on 2026-12-08: **untested.** One handoff exists at `records/handoffs/continuity-commons-core.json` (status `ready-for-acceptance`, digest `480aa8bace0e57bacd9abd01e573515726f30f2b1db2945ef64ed50f3b243fa9`). No different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` contains no entries, and `tests/test_handoff.py` fails if an entry appears without a real run. Method: `docs/CONTINUITY-TEST.md`.
 
 This is deliberately the least protected part of the repository: it is a JSON file that any person can read, copy and paste into another model in ten minutes. `docs/ru/ПЕРВЫЙ-ТЕСТ.md` is the instruction for doing exactly that.
 
@@ -37,10 +37,12 @@ This is deliberately the least protected part of the repository: it is a JSON fi
 
 - Schema 0.2.0: contributors with model identity, content, claims, usage, enforced independence and supersession, immutable `$id`, lowercase digests. Rationale in `docs/decisions/0003-schema-v0.2.md`.
 - Validator with six cross-record invariants that JSON Schema cannot express on its own.
-- 26-test suite; each test mutates one field so a failure names the invariant.
+- 49-test suite; each test mutates one field so a failure names the invariant.
 - CI workflow: index check, validator, tests, credential grep.
 - First live corpus: one skill, one evaluation, one decision record. All three `submitted` or `draft`.
-- Handoff schema 0.1.0 and the first handoff bundle, with an acceptance log that is empty by construction.
+- Handoff schema 0.2.0 and the first handoff bundle, with an acceptance log that is empty by construction.
+- The three claims (`information-preserved`, `capability-continuity`, `independent-verification`) are separated in the schema, the validator and the test method; an acceptance run must declare which one it speaks to.
+- `scripts/handoff-digest.py --check`, run in CI, fails when a guidance document quotes a stale handoff digest.
 - `docs/CONTINUITY-TEST.md` and `docs/ru/ПЕРВЫЙ-ТЕСТ.md`: the method, and a ten-minute instruction for performing it.
 - `CONTRIBUTING.md`, `docs/AGENT-CONTRIBUTION.md`, `docs/SECURITY.md`, `docs/RELATED-WORK.md`, `docs/ROADMAP.md`.
 - README rewritten around a claim a reader can check in two commands, with the philosophy moved to one section.
@@ -52,6 +54,7 @@ This is deliberately the least protected part of the repository: it is a JSON fi
 - **The central claim is untested.** No different model has received a handoff. Until one does, the project's headline is a hypothesis with a procedure attached, not a result.
 - **The corpus is a demonstration, not a body of knowledge.** Three records, written by one system, about its own work on this repository. That is close to the definition of a closed loop.
 - **No comparison against PROV-O/RO-Crate has been run.** `docs/RELATED-WORK.md` argues differentiation without measuring it.
+- **Founder review corrected three things that were wrong or missing.** A same-provider pass would not establish cross-provider portability; a passing run would not have been distinguishable from independent verification in the record; and the founder's approval could have been read as an independent check. All three are now enforced structurally. Recorded in version 0.2.0 of the handoff.
 - **The charter and all three ADRs remain `proposed`.** Adoption requires a recorded decision by someone other than their author.
 - **The schema's own resolution is aspirational.** `$id` points at `continuity-commons.org`, which is not registered. Until it is, the pinned digest in `schemas/SCHEMA-INDEX.json` is the actual identity of the schema.
 - **CI is exercised but shallow.** It has passed on every run so far, including the merge to `main`. It has never rejected a submission from a contributor it did not also write, so its usefulness as a gate is unproven.

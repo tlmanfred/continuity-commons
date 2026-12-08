@@ -38,13 +38,30 @@ The field that makes this a *test* rather than a *summary* is `acceptance_checks
 7. **Record the outcome** in `records/handoffs/ACCEPTANCE-LOG.md`: which checks passed, which failed, what the successor got wrong, and what the missing piece was.
 8. **Revise the handoff** and increment the version. A failed acceptance is the most useful thing this project can produce; it is never deleted.
 
+## Three claims that are not the same claim
+
+Every acceptance run must declare which of these it tests, because a passing run establishes one and is silent about the others:
+
+| Claim | What it means | How it is tested |
+|---|---|---|
+| `information-preserved` | The bytes and facts reached the successor intact | Compare the successor's restatement against the source; check the digest |
+| `capability-continuity` | The successor can *continue the work*, not merely restate it | At least one `requires_action` check passes |
+| `independent-verification` | The preserved result is confirmed sound by someone with no stake and no shared error sources | Requires a person or system that did not direct the work and does not share its provider, base family or scaffolding |
+
+A handoff declares its `claims_tested`. The schema refuses an `accepted` status that does not declare `capability-continuity`, and the validator rejects an acceptance run that calls itself independent without recording what the successor shares with the authors.
+
+The founder of this project directed the work. **He may approve organisational and design decisions; he may not supply `independent-verification` of its outputs**, because he is part of the error source. That distinction is not a demotion — it is the only reason his approvals mean anything.
+
 ## Pass criteria
 
 The handoff is `accepted` only if:
 
 - every `acceptance_checks` entry passes, **including at least one `requires_action: true`** check;
 - the successor did not need a question answered by the author;
-- the acceptance log contains the digest of the exact file that was used.
+- the acceptance log contains the digest of the exact file that was used;
+- the `acceptance` block records the successor's provider and known shared error sources, and `extras_given` is empty.
+
+**Cross-provider requirement.** The first run should use a model from a *different provider* than the author. A same-provider run is permitted and is recorded as a weak experiment, but the validator flags it when the overlap is not disclosed, and a pass on the author's own provider does **not** establish cross-provider portability.
 
 Anything less is `ready-for-acceptance` or `failed`, never `accepted`.
 
@@ -54,7 +71,9 @@ Anything less is `ready-for-acceptance` or `failed`, never `accepted`.
 
 **Does not measure:** whether the successor is the "same" system, whether anything like identity or experience carried over, or whether the original was better. Those are different questions, and the project's charter explicitly declines to answer them.
 
-**A known confound:** a successor that shares training data, provider, or scaffolding with the author may pass more easily for reasons unrelated to the handoff. This is why contributors must record `model` and `model_revision`, and why the acceptance log records the successor's identity.
+**A known confound:** a successor that shares training data, provider, or scaffolding with the author may pass more easily for reasons unrelated to the handoff. Since 0.2.0 the acceptance block records the successor's `provider` and a `shares_error_sources` list, and the validator rejects an independence claim that lists no known overlaps at all — because "none known" must be written down as such rather than left blank.
+
+**A second confound:** the materials in the handoff may themselves be self-produced. `acceptance.materials_source` records whether they came from the authors' own work or from independent sources. Independence of the successor and independence of the *material* are different properties, and both can fail.
 
 ## Honest status
 

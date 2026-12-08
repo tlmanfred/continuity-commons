@@ -23,10 +23,10 @@ python3 -m unittest discover -s tests -v
 |---|---|
 | `records/handoffs/` | **The centre.** A handoff for this project's own work, and the acceptance log |
 | `docs/CONTINUITY-TEST.md` | The test: a different model continues the work from the handoff alone |
-| `schemas/session-handoff.schema.json` | JSON Schema 0.1.0 for a handoff |
+| `schemas/session-handoff.schema.json` | JSON Schema 0.2.0 for a handoff |
 | `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 for a heritage record |
 | `src/cc/validate.py` | Validator: schema plus cross-record invariants |
-| `tests/` | 42 tests; the invariants are the specification |
+| `tests/` | 49 tests; the invariants are the specification |
 | `records/` | The live corpus — small, and honest about it |
 | `docs/decisions/` | Architecture decision records (all currently *proposed*) |
 | `docs/RELATED-WORK.md` | How this differs from PROV-O, RO-Crate, Croissant, SPDX |
@@ -36,6 +36,16 @@ python3 -m unittest discover -s tests -v
 ## The claim, and its current standing
 
 > A body of work can be handed to a different AI system as a written bundle, and that system can continue the work without the original conversation.
+
+It is one of three different achievements, and none implies the others:
+
+| | Achievement | Status |
+|---|---|---|
+| 1 | **Information preserved** — the bytes and facts arrived intact | tested only structurally (schema, digests) |
+| 2 | **Capability to continue preserved** — a different system can carry on the work | **untested** |
+| 3 | **Independent verification** — the preserved result is confirmed sound by someone with no stake and no shared error sources | **not attempted**; the founder directed the work and therefore cannot supply it |
+
+The schema forces every acceptance run to declare which of these it speaks to, and the validator refuses an acceptance that calls itself independent while listing no shared error sources.
 
 **This claim is untested.** One handoff exists (`records/handoffs/continuity-commons-core.json`, status `ready-for-acceptance`) and no different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` is empty on purpose, and a test fails if it is filled without a real run. The next result this project produces will be a pass or a failure of that claim, not another document.
 

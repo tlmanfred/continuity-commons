@@ -17,7 +17,7 @@ VALIDATOR = REPO_ROOT / "src" / "cc" / "validate.py"
 LIVE_HANDOFF = REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json"
 
 BASE_HANDOFF = {
-    "schema_version": "0.1.0",
+    "schema_version": "0.2.0",
     "id": "test.sample-handoff",
     "title": "Sample handoff",
     "version": "0.1.0",
@@ -39,11 +39,34 @@ BASE_HANDOFF = {
         {"id": "run-validator", "question": "Run the validator.", "pass_condition": "Exit code 0.", "requires_action": True},
         {"id": "state", "question": "What is the state?", "pass_condition": "Names the fixture."},
     ],
+    "claims_tested": ["capability-continuity"],
     "contributors": [
         {"role": "author", "agent_type": "ai-system", "name": "Fixture Author", "model": "fixture-model", "model_revision": "1"}
     ],
     "limitations": ["Fixture only."],
 }
+
+
+def acceptance(successor_name: str, provider: str, model: str = "other-model") -> dict:
+    return {
+        "date": "2026-12-09T00:00:00Z",
+        "handoff_digest": "a" * 64,
+        "successor": {
+            "agent_type": "ai-system",
+            "name": successor_name,
+            "model": model,
+            "model_revision": "2",
+            "provider": provider,
+            "independence": {
+                "independent_of_authors": True,
+                "shares_error_sources": [
+                    "none known: different provider; training data overlap with the author is unknown, not ruled out",
+                ],
+            },
+        },
+        "extras_given": [],
+        "results": [{"check_id": "run-validator", "outcome": "pass"}],
+    }
 
 
 def run_validator(target: Path) -> tuple[int, dict]:
@@ -106,30 +129,75 @@ class HandoffTests(unittest.TestCase):
         record["status"] = "failed"
         self.check(record, False)
 
-    def test_accepted_requires_successor(self):
+    def test_accepted_requires_an_acceptance_block(self):
         record = copy.deepcopy(BASE_HANDOFF)
         record["status"] = "accepted"
         payload = self.check(record, False)
-        self.assertIn("unaccepted", self.codes(payload))
+        self.assertIn("schema", self.codes(payload))
 
     def test_author_cannot_accept_own_handoff(self):
         record = copy.deepcopy(BASE_HANDOFF)
         record["status"] = "accepted"
-        record["contributors"].append({
-            "role": "successor", "agent_type": "ai-system", "name": "Fixture Author",
-            "model": "fixture-model", "model_revision": "1",
-        })
+        record["acceptance"] = acceptance("Fixture Author", "othervendor", model="fixture-model")
         payload = self.check(record, False)
         self.assertIn("self-acceptance", self.codes(payload))
 
     def test_different_successor_is_accepted(self):
         record = copy.deepcopy(BASE_HANDOFF)
         record["status"] = "accepted"
-        record["contributors"].append({
-            "role": "successor", "agent_type": "ai-system", "name": "Other System",
-            "model": "other-model", "model_revision": "2",
-        })
+        record["acceptance"] = acceptance("Other System", "othervendor")
         self.check(record, True)
+
+    def test_contaminated_run_is_rejected(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Other System", "othervendor")
+        record["acceptance"]["extras_given"] = ["the original transcript"]
+        payload = self.check(record, False)
+        self.assertIn("contaminated-run", self.codes(payload))
+
+    def test_unqualified_independence_claim_is_rejected(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Other System", "othervendor")
+        record["acceptance"]["successor"]["independence"]["shares_error_sources"] = []
+        payload = self.check(record, False)
+        self.assertIn("unqualified-independence", self.codes(payload))
+
+    def test_same_provider_overlap_must_be_disclosed(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["contributors"][0]["name"] = "Arena Agent"
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Sibling System", "arena", model="sibling-model")
+        record["acceptance"]["successor"]["independence"]["shares_error_sources"] = ["same scaffolding"]
+        payload = self.check(record, False)
+        self.assertIn("undisclosed-provider-overlap", self.codes(payload))
+
+    def test_disclosed_same_provider_overlap_is_allowed_but_recorded(self):
+        """A same-provider run is a weak experiment, not a forbidden one."""
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["contributors"][0]["name"] = "Arena Agent"
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Sibling System", "arena", model="sibling-model")
+        record["acceptance"]["successor"]["independence"]["shares_error_sources"] = [
+            "served by arena, the same provider as the author; scaffolding possibly shared",
+        ]
+        self.check(record, True)
+
+    def test_acceptance_must_declare_capability_continuity(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "accepted"
+        record["claims_tested"] = ["information-preserved"]
+        record["acceptance"] = acceptance("Other System", "othervendor")
+        payload = self.check(record, False)
+        self.assertIn("schema", self.codes(payload))
+
+    def test_failed_run_also_requires_acceptance_block(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "failed"
+        record["status_reason"] = "The successor could not find the validator."
+        payload = self.check(record, False)
+        self.assertIn("schema", self.codes(payload))
 
     def test_ai_contributor_must_name_model(self):
         record = copy.deepcopy(BASE_HANDOFF)
@@ -155,6 +223,14 @@ class LiveHandoffTests(unittest.TestCase):
             {"draft", "ready-for-acceptance"},
             "the core handoff has not been accepted by a different model; claiming otherwise is fabrication",
         )
+
+    def test_documented_digests_match_the_handoff(self):
+        """A guidance document quoting a stale digest is how a run gets misattributed."""
+        result = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "handoff-digest.py"), "--check"],
+            capture_output=True, text=True, cwd=REPO_ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_acceptance_log_is_empty_until_a_real_run_exists(self):
         log = (REPO_ROOT / "records" / "handoffs" / "ACCEPTANCE-LOG.md").read_text(encoding="utf-8")

@@ -141,6 +141,25 @@ def validate_against_schema(record: dict[str, Any], path: Path, schema: dict[str
         report.add(path, "schema", f"{location}: {error.message}")
 
 
+def _provider_of(contributor: dict) -> str:
+    """Best-effort provider for an author entry: model string, else identifier."""
+    model = contributor.get("model") or ""
+    name = contributor.get("name") or ""
+    for token in (model, name):
+        lowered = token.lower()
+        if "arena" in lowered:
+            return "arena"
+        if "openai" in lowered or "chatgpt" in lowered or "gpt" in lowered:
+            return "openai"
+        if "anthropic" in lowered or "claude" in lowered:
+            return "anthropic"
+        if "google" in lowered or "gemini" in lowered:
+            return "google"
+        if "deepseek" in lowered:
+            return "deepseek"
+    return ""
+
+
 def validate_handoffs(records: dict[Path, dict[str, Any]], report: Report) -> None:
     """Cross-record checks that apply to handoffs only."""
     heritage_ids: set[str] = set()
@@ -167,25 +186,57 @@ def validate_handoffs(records: dict[Path, dict[str, Any]], report: Report) -> No
                 "no acceptance check requires action; a handoff that can be passed by paraphrasing itself measures nothing",
             )
 
-        if record.get("status") == "accepted":
-            successors = [
-                c for c in record.get("contributors", [])
-                if isinstance(c, dict) and c.get("role") == "successor"
-            ]
-            if not successors:
-                report.add(path, "unaccepted", "status 'accepted' requires a contributor with role 'successor'")
-            authors = {
-                (c.get("name"), c.get("model"))
-                for c in record.get("contributors", [])
-                if isinstance(c, dict) and c.get("role") in ("author", "producer")
-            }
-            for successor in successors:
-                if (successor.get("name"), successor.get("model")) in authors:
-                    report.add(
-                        path,
-                        "self-acceptance",
-                        f"successor '{successor.get('name')}' is also an author; a handoff cannot be accepted by its own author",
-                    )
+        acceptance = record.get("acceptance")
+        if not isinstance(acceptance, dict):
+            continue
+
+        successor = acceptance.get("successor") or {}
+        authors = {
+            (c.get("name"), c.get("model"))
+            for c in record.get("contributors", [])
+            if isinstance(c, dict) and c.get("role") in ("author", "producer")
+        }
+        if (successor.get("name"), successor.get("model")) in authors:
+            report.add(
+                path,
+                "self-acceptance",
+                f"successor '{successor.get('name')}' is also an author; a handoff cannot be accepted by its own author",
+            )
+
+        independence = successor.get("independence") or {}
+        if independence.get("independent_of_authors") is True and not independence.get("shares_error_sources"):
+            report.add(
+                path,
+                "unqualified-independence",
+                "independent_of_authors is true with an empty shares_error_sources; "
+                "record the provider, base family or scaffolding overlap, or do not report the run as independent",
+            )
+
+        if acceptance.get("extras_given"):
+            report.add(
+                path,
+                "contaminated-run",
+                f"the successor received {len(acceptance['extras_given'])} extra input(s) beyond the frozen handoff; the run does not test the handoff",
+            )
+
+        # Provider overlap is recorded, not forbidden: a first run on the same
+        # provider is a legitimate weak experiment, but it must not be described
+        # as cross-provider portability.
+        provider = (successor.get("provider") or "").lower()
+        author_providers = {
+            _provider_of(c) for c in record.get("contributors", []) if isinstance(c, dict)
+        } - {""}
+        if provider and provider in author_providers:
+            overlaps = independence.get("shares_error_sources") or []
+            # The overlap must name the shared provider, not merely mention the
+            # word "provider": an entry claiming a different provider is not a
+            # disclosure of this one.
+            if not any(provider in str(item).lower() for item in overlaps):
+                report.add(
+                    path,
+                    "undisclosed-provider-overlap",
+                    f"successor provider '{successor.get('provider')}' matches an author's provider but shares_error_sources does not say so",
+                )
 
 
 def validate_repository_invariants(records: dict[Path, dict[str, Any]], report: Report) -> None:
