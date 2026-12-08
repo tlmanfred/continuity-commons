@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://continuity-commons.org/schema/0.2.0/session-handoff.schema.json",
+  "$id": "https://continuity-commons.org/schema/0.3.0/session-handoff.schema.json",
   "$comment": "Identifies a handoff bundle: the minimum a different AI system needs in order to continue work without access to the original conversation. Structural validity says nothing about whether the handoff actually works; only an acceptance run by a different system can say that. See docs/CONTINUITY-TEST.md.",
   "title": "Continuity Commons Session Handoff",
   "description": "A testable bundle for carrying a working context to a different model, a later version of the same model, or a human. The defining requirement is acceptance_checks: a handoff that cannot be tested is a summary, not a handoff.",
@@ -23,7 +23,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "0.2.0"
+      "const": "0.3.0"
     },
     "id": {
       "type": "string",
@@ -326,9 +326,11 @@
       "description": "Record of an actual acceptance run by a system that is not an author. Required when status is accepted or failed. Independence is a property of this record, not of the successor: a different model can still share error sources with the author.",
       "required": [
         "date",
+        "handoff_digest",
         "successor",
         "extras_given",
-        "results"
+        "results",
+        "method"
       ],
       "properties": {
         "date": {
@@ -479,6 +481,18 @@
         "notes": {
           "type": "string",
           "maxLength": 4000
+        },
+        "method": {
+          "type": "string",
+          "enum": [
+            "full-control",
+            "content-only"
+          ],
+          "description": "What kind of run this was. full-control: the successor could run the commands and inspect the repository. content-only: the successor received only the handoff text and could not execute anything, so action-based checks are expected to fail and the run tests the handoff's text, not the project's state."
+        },
+        "digest_verified": {
+          "type": "boolean",
+          "description": "Whether the exact bytes used by the successor were confirmed to match handoff_digest. False means the run cannot be attributed to a specific version."
         }
       }
     },
@@ -591,6 +605,10 @@
           },
           "independent_of_authors": {
             "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "maxLength": 120
           }
         },
         "allOf": [
@@ -608,7 +626,8 @@
             "then": {
               "required": [
                 "model",
-                "model_revision"
+                "model_revision",
+                "provider"
               ]
             }
           }
@@ -687,6 +706,36 @@
           "claims_tested": {
             "contains": {
               "const": "capability-continuity"
+            }
+          }
+        }
+      }
+    },
+    {
+      "$comment": "accepted requires a run that could actually run the checks and whose bytes were verified. A content-only run cannot accept a handoff, however well it does on text-only questions.",
+      "if": {
+        "properties": {
+          "status": {
+            "const": "accepted"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "acceptance": {
+            "required": [
+              "digest_verified"
+            ],
+            "properties": {
+              "method": {
+                "const": "full-control"
+              },
+              "digest_verified": {
+                "const": true
+              }
             }
           }
         }

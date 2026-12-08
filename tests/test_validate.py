@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -265,6 +266,43 @@ class RepositoryInvariantTests(ValidatorTestCase):
             code, payload = self.write_corpus(Path(tmp), {"a.json": record})
         self.assertEqual(code, 1)
         self.assertIn("artifact-ref", self.codes(payload))
+
+
+class DocumentationConsistencyTests(unittest.TestCase):
+    """Documents describing the project must not contradict what the project reports.
+
+    A handoff document asserted 'Ran 28 tests' while the suite had 53: a stale
+    figure inside the artifact whose job was to carry accurate state. These checks
+    make that class of drift fail CI rather than wait to be noticed.
+    """
+
+    def test_project_state_quotes_the_actual_test_count(self):
+        # Counted with the loader rather than by running the suite: running it
+        # from inside itself would recurse without bound.
+        loader = subprocess.run(
+            [sys.executable, "-c",
+             "import unittest;"
+             "s=unittest.defaultTestLoader.discover('tests');"
+             "print(s.countTestCases())"],
+            capture_output=True, text=True, cwd=REPO_ROOT,
+        )
+        self.assertEqual(loader.returncode, 0, loader.stderr)
+        actual = loader.stdout.strip()
+
+        for rel in ("docs/PROJECT-STATE.md", "docs/ru/PROJECT-STATE.md"):
+            text = (REPO_ROOT / rel).read_text(encoding="utf-8")
+            quoted = set(re.findall(r"Ran (\d+) tests", text))
+            self.assertEqual(quoted, {actual}, f"{rel} quotes {quoted or 'nothing'}, suite reports {actual}")
+
+    def test_no_document_hardcodes_a_test_count_into_a_check(self):
+        """Acceptance checks must require a figure to be obtained, not restated."""
+        record = json.loads((REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json").read_text(encoding="utf-8"))
+        for check in record["acceptance_checks"]:
+            text = json.dumps(check)
+            self.assertIsNone(
+                re.search(r"\bRan \d+ tests?\b", text),
+                f"check '{check['id']}' hard-codes a test count; it would go stale",
+            )
 
 
 class LiveCorpusTests(unittest.TestCase):

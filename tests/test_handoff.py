@@ -17,7 +17,7 @@ VALIDATOR = REPO_ROOT / "src" / "cc" / "validate.py"
 LIVE_HANDOFF = REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json"
 
 BASE_HANDOFF = {
-    "schema_version": "0.2.0",
+    "schema_version": "0.3.0",
     "id": "test.sample-handoff",
     "title": "Sample handoff",
     "version": "0.1.0",
@@ -41,7 +41,8 @@ BASE_HANDOFF = {
     ],
     "claims_tested": ["capability-continuity"],
     "contributors": [
-        {"role": "author", "agent_type": "ai-system", "name": "Fixture Author", "model": "fixture-model", "model_revision": "1"}
+        {"role": "author", "agent_type": "ai-system", "name": "Fixture Author", "model": "fixture-model",
+         "model_revision": "1", "provider": "fixture-provider"}
     ],
     "limitations": ["Fixture only."],
 }
@@ -64,6 +65,8 @@ def acceptance(successor_name: str, provider: str, model: str = "other-model") -
                 ],
             },
         },
+        "method": "full-control",
+        "digest_verified": True,
         "extras_given": [],
         "results": [{"check_id": "run-validator", "outcome": "pass"}],
     }
@@ -192,6 +195,29 @@ class HandoffTests(unittest.TestCase):
         payload = self.check(record, False)
         self.assertIn("schema", self.codes(payload))
 
+    def test_content_only_run_cannot_accept(self):
+        """A successor that could not execute anything has not demonstrated capability."""
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Other System", "othervendor")
+        record["acceptance"]["method"] = "content-only"
+        payload = self.check(record, False)
+        self.assertIn("schema", self.codes(payload))
+
+    def test_unverified_digest_cannot_accept(self):
+        """A run whose bytes were not confirmed cannot be attributed to a version."""
+        record = copy.deepcopy(BASE_HANDOFF)
+        record["status"] = "accepted"
+        record["acceptance"] = acceptance("Other System", "othervendor")
+        record["acceptance"]["digest_verified"] = False
+        payload = self.check(record, False)
+        self.assertIn("schema", self.codes(payload))
+
+    def test_ai_author_must_name_provider(self):
+        record = copy.deepcopy(BASE_HANDOFF)
+        del record["contributors"][0]["provider"]
+        self.check(record, False)
+
     def test_failed_run_also_requires_acceptance_block(self):
         record = copy.deepcopy(BASE_HANDOFF)
         record["status"] = "failed"
@@ -232,9 +258,21 @@ class LiveHandoffTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_acceptance_log_is_empty_until_a_real_run_exists(self):
+    def test_acceptance_log_entries_are_backed_by_recorded_runs(self):
+        """The log may only grow through real runs; every entry must carry the fields
+        that a fabrication would find awkward to invent."""
         log = (REPO_ROOT / "records" / "handoffs" / "ACCEPTANCE-LOG.md").read_text(encoding="utf-8")
-        self.assertIn("*(none)*", log, "an acceptance entry exists; it must correspond to a real recorded run")
+        entries = [line for line in log.splitlines() if line.startswith("## Entry ")]
+        for required in ("| Digest", "| Successor", "| Provider", "| Method", "| Outcome"):
+            self.assertIn(required, log, f"the log must have a '{required}' column")
+        for line in entries:
+            self.assertRegex(line, r"^## Entry \d+ — \d{4}-\d{2}-\d{2} —", f"malformed entry heading: {line}")
+
+    def test_core_handoff_declares_provider_of_author(self):
+        record = json.loads(LIVE_HANDOFF.read_text(encoding="utf-8"))
+        authors = [c for c in record["contributors"] if c.get("role") == "author"]
+        for author in authors:
+            self.assertIn("provider", author, "an AI author must name its provider, or cross-provider checks are impossible")
 
 
 if __name__ == "__main__":

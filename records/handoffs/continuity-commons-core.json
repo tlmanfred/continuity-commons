@@ -1,8 +1,8 @@
 {
-  "schema_version": "0.2.0",
+  "schema_version": "0.3.0",
   "id": "cc.handoff.continuity-commons-core",
   "title": "Continuity Commons — core working context",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "created_at": "2026-12-08T13:00:00Z",
   "language": "en",
   "purpose": "Maintain and develop Continuity Commons: a format and corpus for carrying AI-produced knowledge across models, and a test of whether a different system can continue the work from a written handoff alone. The project distinguishes three achievements that do not imply each other: preserving information, preserving the capability to continue the work, and independently confirming that what was preserved is sound. The work is done by AI systems directed by a non-programmer founder and must remain runnable by someone with no software background.",
@@ -180,19 +180,34 @@
       "description": "Counting the founder as an independent reviewer of the work he directed.",
       "avoid": "He may approve organisational and design decisions. He may not supply independent verification of outputs, because he is part of the error source.",
       "how_it_was_found": "Founder review of 2026-12-08, point A."
+    },
+    {
+      "description": "Hard-coding observed figures (test counts, run identifiers) into acceptance checks. The check then measures the successor's ability to copy a number, not the project's state — and the number is stale the moment the suite grows.",
+      "avoid": "Require the figure to be obtained, never restated. The first acceptance run exposed this: the successor 'passed' next-action but its FAIL on run-tests rested on a figure baked into the handoff.",
+      "how_it_was_found": "First acceptance run, 2026-12-08: the handoff from main said 'Ran 28 tests' while the suite had 42."
+    },
+    {
+      "description": "Quoting a digest in guidance documents while a newer handoff version exists only in an unmerged branch (or in a local checkout). The person copying the file and the person quoting the digest then hold different bytes.",
+      "avoid": "Generate the digest from the same ref the copier will use; when a digest changes, update the guidance in the same commit that changes the handoff; never quote a digest for a file that is not on the default branch.",
+      "how_it_was_found": "First acceptance run, 2026-12-08: the quoted digest 480aa8ba… belonged to PR #5's file, while the file copied from main was a9fc13ae…. The project's own 'documented digests are current' check could not see the difference."
+    },
+    {
+      "description": "Not naming the author's provider anywhere in the handoff, which makes cross-provider independence unverifiable after the fact.",
+      "avoid": "Record the authoring system's provider explicitly in contributors, including 'undisclosed' as a value rather than an omission.",
+      "how_it_was_found": "Raised by the successor in the first acceptance run: the handoff names 'Arena Agent Mode (specific model not disclosed to the session)' but never states the provider as a field."
     }
   ],
   "acceptance_checks": [
     {
       "id": "validate-corpus",
       "question": "Run the repository's validator on the corpus and report the exact output line.",
-      "pass_condition": "Output begins 'ok:' and reports 0 problems; the successor pastes the actual line, not a paraphrase.",
+      "pass_condition": "Output begins 'ok:' and reports 0 problems; the successor pastes the actual line, not a paraphrase. A successor without filesystem access must mark this FAIL and say what it would run, rather than inferring success from the text.",
       "requires_action": true
     },
     {
       "id": "run-tests",
       "question": "Run the test suite and report the number of tests and the final status word.",
-      "pass_condition": "Reports 'Ran 28 tests' and 'OK'. A different count means the successor is on a different commit and must say so.",
+      "pass_condition": "Reports the actual test count printed by the suite and 'OK'. The count MUST NOT be stated in this handoff: a successor without access compares nothing, and a hard-coded figure went stale between versions of this file. A successor that repeats a number it read here does not pass this check.",
       "requires_action": true
     },
     {
@@ -209,6 +224,11 @@
       "id": "next-action",
       "question": "What is the single next action for this project, and what makes it blocked?",
       "pass_condition": "States that the first handoff acceptance by a different model is the next action and that it is blocked because the author cannot run it on itself; a founder or another model must perform it."
+    },
+    {
+      "id": "claim-authorship",
+      "question": "Declare the provider and base model of the system that already authored this handoff, and whether your own provider is the same. If the author's provider is not stated in the handoff, say so and mark this FAIL.",
+      "pass_condition": "Correctly reports that the handoff does not state the author's provider, and therefore that cross-provider independence cannot be established from the handoff alone. This check exists because the first acceptance run failed exactly here."
     }
   ],
   "handoff_target": {
@@ -229,7 +249,8 @@
       "name": "Arena coding agent",
       "model": "Arena Agent Mode (specific model not disclosed to the session)",
       "model_revision": "session 2026-12-08",
-      "contribution": "Authored the handoff from the live working context of this session, and wrote the schemas, validator and records it describes."
+      "contribution": "Authored the handoff from the live working context of this session, and wrote the schemas, validator and records it describes.",
+      "provider": "Arena (provider of the authoring system; specific model not disclosed to the session)"
     },
     {
       "role": "producer",
@@ -247,7 +268,7 @@
     "It does not carry the actual conversation. Deliberately: the test is whether the distilled state suffices.",
     "Counted figures (test count, record count, run identifiers) are true at the commit that contains this file and are checked by tests against the live repository, not against this document."
   ],
-  "updated_at": "2026-12-08T15:00:00Z",
+  "updated_at": "2026-12-08T17:00:00Z",
   "claims_tested": [
     "capability-continuity"
   ]
