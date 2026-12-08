@@ -1,33 +1,52 @@
 # Project State
 
-**Last checked:** 2026-12-02
+**Last checked:** 2026-12-08, on branch `arena/cda3801a-continuity-commons` (not yet on `main`).
 
-## Historical GitHub baseline before the documentation package
+This file records what is true now, including the parts that are unflattering. A project-state document that consists only of completed checkboxes is a status inflation artifact.
 
-- Public repository: `https://github.com/tlmanfred/continuity-commons`
-- Default branch: `main`
-- Only confirmed branch: `main`
-- Latest confirmed commit: `3bdfb4001ef3063c280c6c25132bc116ea372ce2` (`Initial commit`, 2026-12-01)
-- The initial commit contains only the root `LICENSE` file (Apache License 2.0).
-- No README or project documentation is currently present on the default branch.
-- No open issues or pull requests were found in the repository at the time of this check.
-- No CI status checks were returned for the initial commit.
+## Verified by running, in one environment
 
-## Decisions and constraints
+Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.26.0. Recorded in `records/evaluations/cc.eval.validator-suite-v0.2.json`.
 
-- The project concerns distributed preservation and development of AI intellectual heritage, not merely chat backups or one model's checkpoint.
-- Preserve skills, methods, knowledge claims, principles, provenance, evaluations, failures, and reproducible components.
-- Require independent review; an AI system must not self-certify its own contribution.
-- Do not claim that preserved materials prove consciousness or subjective identity.
-- Do not publish private data, credentials, personal network configurations, restricted model weights, or unlicensed third-party material.
-- GitHub is the primary public project record, but not the sole long-term archive or a universal binary storage provider.
+| Check | Command | Result |
+|---|---|---|
+| Schema is a valid Draft 2020-12 schema | `python3 src/cc/validate.py` | passes; `Draft202012Validator.check_schema` clean |
+| Corpus validates against schema 0.2.0 | `python3 src/cc/validate.py` | `ok: 3 record(s) checked, 0 problem(s)` |
+| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 28 tests ... OK` |
+| Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
+| CI workflow exists | `.github/workflows/validate.yml` | written, **has never run** — not yet on the default branch |
 
-## Current unresolved items
+"Has never run" is the important cell in that table. A workflow file is a proposal to a service, not evidence of anything.
 
-- Review and explicitly adopt the README and project charter; they remain drafts until that decision is recorded.
-- Review and explicitly adopt the proposed archival and storage architecture.
-- Add an automated validator and CI test for the included schema and example.
-- Review and adopt a complete licensing policy; LICENSE-DOCS.md is a preliminary notice, while datasets and artifacts require item-specific rights checks.
-- Add automated validation and test workflows.
-- Define a release, immutable snapshot, DOI, and independent mirror process.
-- Decide where large model/data artifacts may be hosted, based on their actual size, rights, and cost.
+## Historical baseline before this branch
+
+- Public repository `https://github.com/tlmanfred/continuity-commons`, default branch `main`.
+- `main` at `4898fe3844c3737b9ac8c2780d956f3cfc3fef55`: root `LICENSE` only, then a merge of a documentation PR.
+- One merged pull request (#1), squash-merged, no reviewers, empty description.
+- Zero stars, zero forks, zero issues, no CI runs.
+
+## What this branch changes
+
+- Schema 0.2.0: contributors with model identity, content, claims, usage, enforced independence and supersession, immutable `$id`, lowercase digests. Rationale in `docs/decisions/0003-schema-v0.2.md`.
+- Validator with six cross-record invariants that JSON Schema cannot express on its own.
+- 26-test suite; each test mutates one field so a failure names the invariant.
+- CI workflow: index check, validator, tests, credential grep.
+- First live corpus: one skill, one evaluation, one decision record. All three `submitted` or `draft`.
+- `CONTRIBUTING.md`, `docs/AGENT-CONTRIBUTION.md`, `docs/SECURITY.md`, `docs/RELATED-WORK.md`, `docs/ROADMAP.md`.
+- README rewritten around a claim a reader can check in two commands, with the philosophy moved to one section.
+
+## What is still not true
+
+- **Nothing is `verified`.** No independent reviewer has examined any record. By this project's own rules, that status is unavailable to the authors.
+- **No external artifact has been deposited.** The manifest mechanism is described and enforced for shape, and has never been used for real bytes. ADR 0001 is untested against the case it exists for.
+- **The corpus is a demonstration, not a body of knowledge.** Three records, written by one system, about its own work on this repository. That is close to the definition of a closed loop.
+- **No comparison against PROV-O/RO-Crate has been run.** `docs/RELATED-WORK.md` argues differentiation without measuring it.
+- **The charter and all three ADRs remain `proposed`.** Adoption requires a recorded decision by someone other than their author.
+- **The schema's own resolution is aspirational.** `$id` points at `continuity-commons.org`, which is not registered. Until it is, the pinned digest in `schemas/SCHEMA-INDEX.json` is the actual identity of the schema.
+- **CI is unexercised.** It may fail on its first run; that is unknown, not assumed green.
+- **Russian documentation is now behind.** The new documents are English-only. This is a real gap, not a stylistic choice, and it grows with every English file added.
+- **One of the project's own documents describes why this file is unreliable:** `records/skills/evidence-first-reporting.md`, authored by the same system that authored this file.
+
+## Next
+
+`docs/ROADMAP.md`. The next milestone is not a feature; it is one real artifact reproduced by a second person from the record alone.

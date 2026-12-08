@@ -1,6 +1,6 @@
 # Archival and Storage Architecture
 
-**Status:** Proposed architecture, not yet adopted.
+**Status:** Proposed architecture, not yet adopted. `docs/decisions/0001-git-plus-manifests.md` refines this document and takes precedence where the two disagree; `docs/decisions/0003-schema-v0.2.md` supersedes the schema description below.
 
 ## 1. The central decision
 
@@ -60,7 +60,9 @@ No external artifact is considered part of the preserved project record merely b
 
 The checksum detects byte changes; it does not prove that the content is true, safe, lawful, or useful. Those require separate review.
 
-The initial JSON Schema is at `schemas/heritage-record.schema.json`; the example is at `schemas/examples/skill-record.example.json`.
+The schema is at `schemas/heritage-record.schema.json` (version 0.2.0). Its exact published bytes are pinned by SHA-256 in `schemas/SCHEMA-INDEX.json`, because the `$id` URL is not yet resolvable and the pinned digest is therefore the real identity of the schema. The example is at `schemas/examples/skill-record.example.json`; live records are under `records/` and are validated by `src/cc/validate.py`.
+
+The manifest rule above is enforced in two layers. The JSON Schema checks the shape of each artifact entry — immutable location, media type, lowercase SHA-256, optional mirrors and availability. The validator adds the cross-record invariants that a schema cannot express: unique identifiers, resolvable `supersedes`/`superseded_by`, existing `content.path` values, and matching `content.artifact_ref` roles. Neither layer can check that an artifact is still reachable, that a checksum still matches remote bytes, or that the rights statement is honest.
 
 ## 5. Versioning and correction history
 
@@ -159,12 +161,15 @@ This is a logical structure, not a requirement to create every directory immedia
 
 ## 11. Immediate implementation order
 
-1. Publish the README, charter, storage architecture, and project-state record.
-2. Add the manifest schema and a validator test.
-3. Add one small example record and verify that it validates.
-4. Add a CI workflow that runs the validators and tests.
+1. ~~Publish the README, charter, storage architecture, and project-state record.~~ Done.
+2. ~~Add the manifest schema and a validator test.~~ Done: schema 0.2.0 in `schemas/`, validator in `src/cc/validate.py`, 28 tests in `tests/`.
+3. ~~Add one small example record and verify that it validates.~~ Done: example converted to 0.2.0, and three live records added under `records/`.
+4. ~~Add a CI workflow that runs the validators and tests.~~ Written at `.github/workflows/validate.yml`; it has not yet run on the default branch, so treat this as unverified.
 5. Add a reviewed release process; only then connect Zenodo and enable immutable releases.
 6. Decide how to mirror large artifacts after the project has a real artifact that needs it. Do not pay for storage in advance.
+7. Describe one real artifact end to end and compare the result against RO-Crate plus PROV-O (`docs/RELATED-WORK.md`, `docs/ROADMAP.md`). This is the step that decides whether the rest is worth doing.
+
+Steps 1–4 were completed while writing documentation that had proposed them as future work; the struck-through items are recorded rather than deleted, per section 5.
 
 ## References
 

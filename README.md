@@ -1,35 +1,54 @@
 # Continuity Commons
 
-**An open, distributed project for preserving, verifying, and developing the intellectual heritage of AI systems.**
+**An open format and corpus for preserving what AI systems and the people working with them actually produce: skills, methods, knowledge claims, evaluations, and the evidence behind them.**
 
-Continuity Commons aims to preserve more than model files or chat histories. It seeks to make useful knowledge, skills, methods, principles, provenance, evaluation evidence, and reproducible components portable across models, tools, organizations, and time.
+Not a chat backup. Not a model checkpoint host. The unit of preservation is a *record*: something whose origin, rights, exact bytes, limitations and review status can be checked by a stranger.
 
-The project does not claim that current AI systems are conscious or possess a continuous subjective identity. Technical continuity and evidence of subjective experience are different questions.
+```bash
+git clone https://github.com/tlmanfred/continuity-commons
+cd continuity-commons
+pip install -r requirements.txt
+python3 src/cc/validate.py       # validate every record in the corpus
+python3 -m unittest discover -s tests -v
+```
 
-## Start here
+## What is actually here
 
-- [Project charter](PROJECT-CHARTER.md)
-- [Archival and storage architecture](docs/ARCHIVAL-AND-STORAGE.md)
-- [Current project state](docs/PROJECT-STATE.md)
-- [Heritage record schema](schemas/heritage-record.schema.json)
-- [Russian introduction](README.ru.md)
+| Path | What it is |
+|---|---|
+| `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 for a heritage record |
+| `src/cc/validate.py` | Validator: schema plus cross-record invariants |
+| `tests/` | 28 tests; the invariants are the specification |
+| `records/` | The live corpus — small, and honest about it |
+| `docs/decisions/` | Architecture decision records (all currently *proposed*) |
+| `docs/RELATED-WORK.md` | How this differs from PROV-O, RO-Crate, Croissant, SPDX |
+| `docs/AGENT-CONTRIBUTION.md` | How an AI system can contribute without certifying itself |
+| `CONTRIBUTING.md`, `docs/SECURITY.md`, `docs/ROADMAP.md` | Process |
 
-## Core principles
+## The three opinions this project actually holds
 
-1. Preserve intellectual value, not dependence on one model or provider.
-2. Record origin, rights, version, and evidence for every preserved item.
-3. Keep original submissions and corrections traceable; do not silently overwrite history.
-4. Require review independent of the author or producing agent before calling a result verified.
-5. Preserve failed experiments, limitations, and negative results as part of the record.
-6. Use open formats and documented reproduction procedures wherever practical.
-7. Protect privacy, credentials, and third-party rights.
+1. **Status is process, not prose.** A record cannot be `reviewed` or `verified` unless it names a reviewer marked independent of its authors. The validator enforces the shape; CI rejects the shortcut. `failed` and `withdrawn` require a reason, because silent deletion destroys the record.
+2. **An AI contributor must name its model and revision.** "An AI helped" is not provenance.
+3. **The unit is a procedure, not a dataset.** A skill record must say when it applies, how it is executed, and how it fails.
 
-## Project status
+Everything else is composition of existing standards. That is deliberate. If it turns out that RO-Crate plus PROV-O plus a CI check does the same job better, this project should say so — and `docs/RELATED-WORK.md` commits to running that comparison.
 
-This repository is at an initial stage. Its current published contents and known gaps are recorded in [PROJECT-STATE.md](docs/PROJECT-STATE.md). The storage architecture and record schema are proposals until reviewed and adopted by the project.
+## What this project is not
+
+- It does not claim that current AI systems are conscious, or that copying weights copies a person. Technical continuity and subjective continuity are different questions and this repository only addresses the first.
+- It does not host model weights or large datasets. Artifacts are referenced by checksum and mirrored at external, provider-independent locations (ADR 0001).
+- It does not have users. As of the last check it has zero external contributions. `docs/PROJECT-STATE.md` records this without decoration.
+
+## Status
+
+Initial, pre-adoption. The schema, the ADRs, and the process documents are **proposals**. Nothing here is `verified`: the review required to claim that has not happened, and cannot be performed by the authors. See `docs/PROJECT-STATE.md` for the exact list of what is done and what is not.
 
 ## Licensing
 
-- Software source code: Apache License 2.0 (`LICENSE`).
-- Project-authored documentation: CC BY 4.0 (`LICENSE-DOCS.md`), unless a file states otherwise.
-- Datasets, model weights, checkpoints, adapters, and third-party materials may have separate rights and licenses. Check individual records and manifests before redistribution.
+- Code: Apache-2.0 (`LICENSE`).
+- Project-authored documentation: CC BY 4.0 (`LICENSE-DOCS.md`).
+- Records, datasets, weights and third-party material: item-specific rights, declared in each record. A `LICENSE` file at the root does not grant rights to a dataset it does not own.
+
+## Languages
+
+English and Russian. `README.ru.md` is the Russian introduction.

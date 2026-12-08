@@ -1,32 +1,57 @@
 {
-  "schema_version": "0.1.0",
+  "schema_version": "0.2.0",
   "id": "example.evidence-first-reporting",
   "kind": "skill",
   "title": "Evidence-first reporting",
-  "summary": "A proposed procedure for separating confirmed observations, interpretations, uncertainty, and recommendations in a technical report.",
-  "version": "0.1.0-draft",
+  "summary": "A deliberately invalid-for-real-use illustration of every major block of schema 0.2.0. It shows the shape of a skill record, not a real skill; the live version is records/skills/cc.skill.evidence-first-reporting.json.",
+  "version": "0.2.0",
   "created_at": "2026-12-02T00:00:00Z",
   "language": "en",
-  "provenance": {
-    "creator_type": "mixed",
-    "creator": "Continuity Commons project draft",
-    "source_refs": [],
-    "transformation_history": ["Created as an illustrative schema example; not yet evaluated or adopted."]
+  "contributors": [
+    {
+      "role": "author",
+      "agent_type": "human",
+      "name": "Illustrative example author",
+      "contribution": "Shows how a human contribution is recorded."
+    },
+    {
+      "role": "producer",
+      "agent_type": "ai-system",
+      "name": "Illustrative example system",
+      "model": "example-model",
+      "model_revision": "example-revision",
+      "contribution": "Shows how an AI contributor must name its model and revision. Mixed authorship is written as two entries, never as one blended label."
+    }
+  ],
+  "source_refs": [],
+  "content": {
+    "format": "markdown",
+    "inline": "# Example\n\nThis inline body exists only to show where a record's substance lives. A real record points at `records/` or at an artifact instead."
+  },
+  "usage": {
+    "when_to_use": "When learning the shape of a skill record.",
+    "when_not_to_use": "As a template for a real submission: it carries no real provenance and no evidence.",
+    "steps": [
+      "Read the field names.",
+      "Compare against a live record in records/.",
+      "Do not copy the placeholder values."
+    ]
   },
   "rights": {
-    "license": "CC-BY-4.0-proposed",
-    "redistribution": "unknown",
-    "notes": "Illustrative record only. Final project licensing policy has not yet been adopted."
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "redistribution": "allowed",
+    "notes": "Illustrative schema example. It is excluded from the live corpus by the validator's skip list."
   },
   "visibility": "public",
   "status": "draft",
   "artifacts": [],
-  "reproduction": {
-    "instructions": "For each reported statement, identify its source or test. Label interpretation and uncertainty separately. Do not describe a proposed or unexecuted test as completed."
-  },
   "limitations": [
-    "This is a schema example, not an independently reviewed or verified skill.",
-    "Structural schema validation does not validate the accuracy or effectiveness of the procedure."
+    "Example only. Every field here is a placeholder.",
+    "Structural validity of this file proves nothing about its usefulness.",
+    "It is intentionally not 'reviewed' or 'verified'."
   ],
-  "tags": ["evidence", "reporting", "example"]
+  "tags": [
+    "example"
+  ]
 }
