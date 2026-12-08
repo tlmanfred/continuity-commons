@@ -25,7 +25,10 @@ jobs:
       - name: Schema index is current
         run: python scripts/update-schema-index.py --check
 
-      - name: Validate every heritage record
+      - name: Documented handoff digests are current
+        run: python scripts/handoff-digest.py --check
+
+      - name: Validate every record and handoff
         run: python src/cc/validate.py
 
       - name: Run the test suite

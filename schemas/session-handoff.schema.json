@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://continuity-commons.org/schema/0.1.0/session-handoff.schema.json",
+  "$id": "https://continuity-commons.org/schema/0.2.0/session-handoff.schema.json",
   "$comment": "Identifies a handoff bundle: the minimum a different AI system needs in order to continue work without access to the original conversation. Structural validity says nothing about whether the handoff actually works; only an acceptance run by a different system can say that. See docs/CONTINUITY-TEST.md.",
   "title": "Continuity Commons Session Handoff",
   "description": "A testable bundle for carrying a working context to a different model, a later version of the same model, or a human. The defining requirement is acceptance_checks: a handoff that cannot be tested is a summary, not a handoff.",
@@ -17,17 +17,40 @@
     "working_agreements",
     "traps",
     "acceptance_checks",
+    "claims_tested",
     "contributors",
     "limitations"
   ],
   "properties": {
-    "schema_version": {"const": "0.1.0"},
-    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+){1,7}$", "maxLength": 128},
-    "title": {"type": "string", "minLength": 1, "maxLength": 240},
-    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"},
-    "created_at": {"type": "string", "format": "date-time"},
-    "updated_at": {"type": "string", "format": "date-time"},
-    "language": {"type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
+    "schema_version": {
+      "const": "0.2.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+){1,7}$",
+      "maxLength": 128
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "language": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+    },
     "purpose": {
       "type": "string",
       "minLength": 20,
@@ -37,26 +60,56 @@
     "state": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["summary", "done", "open", "blocked"],
+      "required": [
+        "summary",
+        "done",
+        "open",
+        "blocked"
+      ],
       "properties": {
-        "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
         "done": {
           "type": "array",
           "minItems": 1,
-          "items": {"type": "string", "maxLength": 2000},
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          },
           "description": "Each entry must be checkable by a successor, not a claim of quality."
         },
-        "open": {"type": "array", "items": {"type": "string", "maxLength": 2000}},
+        "open": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
         "blocked": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
-            "required": ["what", "why"],
+            "required": [
+              "what",
+              "why"
+            ],
             "properties": {
-              "what": {"type": "string", "maxLength": 2000},
-              "why": {"type": "string", "maxLength": 2000},
-              "who_could_unblock": {"type": "string", "maxLength": 500}
+              "what": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "why": {
+                "type": "string",
+                "maxLength": 2000
+              },
+              "who_could_unblock": {
+                "type": "string",
+                "maxLength": 500
+              }
             }
           }
         }
@@ -69,11 +122,23 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["statement"],
+        "required": [
+          "statement"
+        ],
         "properties": {
-          "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
-          "rationale": {"type": "string", "maxLength": 2000},
-          "decided_in": {"type": "string", "maxLength": 500}
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "rationale": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "decided_in": {
+            "type": "string",
+            "maxLength": 500
+          }
         }
       }
     },
@@ -82,10 +147,28 @@
       "additionalProperties": false,
       "description": "Optional. How the work should be carried out: language, tone, level of explanation. Recorded as instruction, not as a claim about identity.",
       "properties": {
-        "languages": {"type": "array", "items": {"type": "string", "maxLength": 35}},
-        "tone": {"type": "string", "maxLength": 2000},
-        "audience": {"type": "string", "maxLength": 2000},
-        "must_not": {"type": "array", "items": {"type": "string", "maxLength": 1000}}
+        "languages": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 35
+          }
+        },
+        "tone": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "audience": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "must_not": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
       }
     },
     "decisions": {
@@ -93,11 +176,21 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["summary"],
+        "required": [
+          "summary"
+        ],
         "properties": {
-          "summary": {"type": "string", "maxLength": 2000},
-          "record_ref": {"type": "string", "maxLength": 500},
-          "reversible": {"type": "boolean"}
+          "summary": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "record_ref": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "reversible": {
+            "type": "boolean"
+          }
         }
       }
     },
@@ -107,10 +200,19 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["record_id", "why"],
+        "required": [
+          "record_id",
+          "why"
+        ],
         "properties": {
-          "record_id": {"type": "string", "maxLength": 128},
-          "why": {"type": "string", "maxLength": 1000}
+          "record_id": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "why": {
+            "type": "string",
+            "maxLength": 1000
+          }
         }
       }
     },
@@ -118,9 +220,27 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "tools": {"type": "array", "items": {"type": "string", "maxLength": 500}},
-        "access": {"type": "array", "items": {"type": "string", "maxLength": 500}},
-        "constraints": {"type": "array", "items": {"type": "string", "maxLength": 1000}}
+        "tools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "access": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
       }
     },
     "traps": {
@@ -130,11 +250,25 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["description", "avoid"],
+        "required": [
+          "description",
+          "avoid"
+        ],
         "properties": {
-          "description": {"type": "string", "minLength": 1, "maxLength": 2000},
-          "avoid": {"type": "string", "minLength": 1, "maxLength": 2000},
-          "how_it_was_found": {"type": "string", "maxLength": 2000}
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "avoid": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "how_it_was_found": {
+            "type": "string",
+            "maxLength": 2000
+          }
         }
       }
     },
@@ -145,11 +279,26 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "question", "pass_condition"],
+        "required": [
+          "id",
+          "question",
+          "pass_condition"
+        ],
         "properties": {
-          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
-          "question": {"type": "string", "minLength": 1, "maxLength": 2000},
-          "pass_condition": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,63}$"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "pass_condition": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
           "requires_action": {
             "type": "boolean",
             "default": false,
@@ -158,58 +307,390 @@
         }
       }
     },
+    "claims_tested": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Which properties this handoff is actually being tested for. One experiment tests one claim: a passing run does not establish the other two, and the schema refuses to let a record imply that it does.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "information-preserved",
+          "capability-continuity",
+          "independent-verification"
+        ]
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Record of an actual acceptance run by a system that is not an author. Required when status is accepted or failed. Independence is a property of this record, not of the successor: a different model can still share error sources with the author.",
+      "required": [
+        "date",
+        "successor",
+        "extras_given",
+        "results"
+      ],
+      "properties": {
+        "date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "handoff_digest": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the exact handoff file given to the successor, recorded before the run."
+        },
+        "successor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "agent_type",
+            "name",
+            "provider",
+            "independence"
+          ],
+          "properties": {
+            "agent_type": {
+              "type": "string",
+              "enum": [
+                "ai-system",
+                "human"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240
+            },
+            "model": {
+              "type": "string",
+              "maxLength": 240
+            },
+            "model_revision": {
+              "type": "string",
+              "maxLength": 240
+            },
+            "provider": {
+              "type": "string",
+              "maxLength": 120,
+              "description": "Organization that trained or serves the successor. Required even for a human successor ('human, unassisted')."
+            },
+            "independence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "independent_of_authors",
+                "shares_error_sources"
+              ],
+              "properties": {
+                "independent_of_authors": {
+                  "type": "boolean"
+                },
+                "shares_error_sources": {
+                  "type": "array",
+                  "description": "Known overlaps with the authors that could make a pass uninformative: same provider, same base model family, same training data, same scaffolding, same human director. Empty means none known, not none existing.",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "limitations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "agent_type": {
+                    "const": "ai-system"
+                  }
+                },
+                "required": [
+                  "agent_type"
+                ]
+              },
+              "then": {
+                "required": [
+                  "model",
+                  "model_revision"
+                ]
+              }
+            }
+          ]
+        },
+        "extras_given": {
+          "type": "array",
+          "description": "Anything the successor received beyond the frozen handoff. A non-empty list voids the run as a test of the handoff.",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "check_id",
+              "outcome"
+            ],
+            "properties": {
+              "check_id": {
+                "type": "string",
+                "maxLength": 64
+              },
+              "outcome": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not-run"
+                ]
+              },
+              "response_excerpt": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "finding": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            }
+          }
+        },
+        "materials_source": {
+          "type": "string",
+          "enum": [
+            "self-produced",
+            "independently-sourced",
+            "mixed"
+          ],
+          "description": "Whether the material in the handoff came from the authors' own work or from independent sources. Orthogonal to successor independence."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
     "handoff_target": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "intended_for": {"type": "string", "maxLength": 500},
-        "must_be_a_different_model": {"type": "boolean", "default": true},
-        "max_context_available": {"type": "string", "maxLength": 500}
+        "intended_for": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "must_be_a_different_model": {
+          "type": "boolean",
+          "default": true
+        },
+        "max_context_available": {
+          "type": "string",
+          "maxLength": 500
+        }
       }
     },
     "rights": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["license", "redistribution"],
+      "required": [
+        "license",
+        "redistribution"
+      ],
       "properties": {
-        "license": {"type": "string", "maxLength": 120},
-        "license_url": {"type": "string", "format": "uri-reference", "maxLength": 500},
-        "redistribution": {"type": "string", "enum": ["allowed", "restricted", "not-allowed", "unknown"]}
+        "license": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "license_url": {
+          "type": "string",
+          "format": "uri-reference",
+          "maxLength": 500
+        },
+        "redistribution": {
+          "type": "string",
+          "enum": [
+            "allowed",
+            "restricted",
+            "not-allowed",
+            "unknown"
+          ]
+        }
       }
     },
-    "status": {"type": "string", "enum": ["draft", "ready-for-acceptance", "accepted", "failed", "withdrawn"], "default": "draft"},
-    "status_reason": {"type": "string", "maxLength": 4000},
+    "status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "ready-for-acceptance",
+        "accepted",
+        "failed",
+        "withdrawn"
+      ],
+      "default": "draft"
+    },
+    "status_reason": {
+      "type": "string",
+      "maxLength": 4000
+    },
     "contributors": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["role", "agent_type", "name"],
+        "required": [
+          "role",
+          "agent_type",
+          "name"
+        ],
         "properties": {
-          "role": {"type": "string", "enum": ["author", "producer", "successor", "reviewer"]},
-          "agent_type": {"type": "string", "enum": ["human", "ai-system", "organization", "unknown"]},
-          "name": {"type": "string", "minLength": 1, "maxLength": 240},
-          "model": {"type": "string", "maxLength": 240},
-          "model_revision": {"type": "string", "maxLength": 240},
-          "contribution": {"type": "string", "maxLength": 2000},
-          "independent_of_authors": {"type": "boolean"}
+          "role": {
+            "type": "string",
+            "enum": [
+              "author",
+              "producer",
+              "reviewer"
+            ]
+          },
+          "agent_type": {
+            "type": "string",
+            "enum": [
+              "human",
+              "ai-system",
+              "organization",
+              "unknown"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "model": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "model_revision": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "contribution": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "independent_of_authors": {
+            "type": "boolean"
+          }
         },
         "allOf": [
           {
-            "if": {"properties": {"agent_type": {"const": "ai-system"}}, "required": ["agent_type"]},
-            "then": {"required": ["model", "model_revision"]}
+            "if": {
+              "properties": {
+                "agent_type": {
+                  "const": "ai-system"
+                }
+              },
+              "required": [
+                "agent_type"
+              ]
+            },
+            "then": {
+              "required": [
+                "model",
+                "model_revision"
+              ]
+            }
           }
         ]
       }
     },
-    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "maxLength": 2000}}
+    "limitations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "maxLength": 2000
+      }
+    }
   },
   "allOf": [
     {
       "$comment": "A failed or withdrawn acceptance run must say why; a handoff that failed is a result, not a mistake to delete.",
-      "if": {"properties": {"status": {"enum": ["failed", "withdrawn"]}}, "required": ["status"]},
-      "then": {"required": ["status_reason"]}
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "failed",
+              "withdrawn"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "status_reason"
+        ]
+      }
+    },
+    {
+      "$comment": "Acceptance is a recorded run, not an adjective. Both terminal statuses require an acceptance block.",
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "acceptance"
+        ]
+      }
+    },
+    {
+      "$comment": "A test of information preservation is not a test of capability continuity. Requiring a declared claim stops a passing run from being cited as proof of the other two.",
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "failed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "claims_tested": {
+            "contains": {
+              "const": "capability-continuity"
+            }
+          }
+        }
+      }
     }
   ]
 }
