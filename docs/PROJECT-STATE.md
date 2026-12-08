@@ -1,6 +1,6 @@
 # Project State
 
-**Last checked:** 2026-12-08, on branch `arena/cda3801a-continuity-commons` (not yet on `main`).
+**Last checked:** 2026-12-08. The changes described below were merged to `main` in PR #2 (commit `3b8e9e6`).
 
 This file records what is true now, including the parts that are unflattering. A project-state document that consists only of completed checkboxes is a status inflation artifact.
 
@@ -14,9 +14,9 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 | Corpus validates against schema 0.2.0 | `python3 src/cc/validate.py` | `ok: 3 record(s) checked, 0 problem(s)` |
 | Test suite | `python3 -m unittest discover -s tests -v` | `Ran 28 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
-| CI workflow exists | `.github/workflows/validate.yml` | written, **has never run** — not yet on the default branch |
+| CI workflow runs on every push and PR | Actions → `validate` | **green**: 5 runs recorded on 2026-12-08, including the merge to `main` (run 48056490429) |
 
-"Has never run" is the important cell in that table. A workflow file is a proposal to a service, not evidence of anything.
+A workflow file is a proposal to a service; a recorded green run is the evidence. As of 2026-12-08 the workflow has run and passed on `main`. It has not yet caught a real defect in a record submitted by a stranger, which is the only test that matters.
 
 ## Historical baseline before this branch
 
@@ -43,7 +43,7 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 - **No comparison against PROV-O/RO-Crate has been run.** `docs/RELATED-WORK.md` argues differentiation without measuring it.
 - **The charter and all three ADRs remain `proposed`.** Adoption requires a recorded decision by someone other than their author.
 - **The schema's own resolution is aspirational.** `$id` points at `continuity-commons.org`, which is not registered. Until it is, the pinned digest in `schemas/SCHEMA-INDEX.json` is the actual identity of the schema.
-- **CI is unexercised.** It may fail on its first run; that is unknown, not assumed green.
+- **CI is exercised but shallow.** It has passed on every run so far, including the merge to `main`. It has never rejected a submission from a contributor it did not also write, so its usefulness as a gate is unproven.
 - **Russian documentation is now behind.** The new documents are English-only. This is a real gap, not a stylistic choice, and it grows with every English file added.
 - **One of the project's own documents describes why this file is unreliable:** `records/skills/evidence-first-reporting.md`, authored by the same system that authored this file.
 
