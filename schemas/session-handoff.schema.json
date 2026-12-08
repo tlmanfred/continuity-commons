@@ -1,0 +1,215 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://continuity-commons.org/schema/0.1.0/session-handoff.schema.json",
+  "$comment": "Identifies a handoff bundle: the minimum a different AI system needs in order to continue work without access to the original conversation. Structural validity says nothing about whether the handoff actually works; only an acceptance run by a different system can say that. See docs/CONTINUITY-TEST.md.",
+  "title": "Continuity Commons Session Handoff",
+  "description": "A testable bundle for carrying a working context to a different model, a later version of the same model, or a human. The defining requirement is acceptance_checks: a handoff that cannot be tested is a summary, not a handoff.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "version",
+    "created_at",
+    "purpose",
+    "state",
+    "working_agreements",
+    "traps",
+    "acceptance_checks",
+    "contributors",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {"const": "0.1.0"},
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9]*([.-][a-z0-9]+){1,7}$", "maxLength": 128},
+    "title": {"type": "string", "minLength": 1, "maxLength": 240},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[0-9A-Za-z.-]+)?$"},
+    "created_at": {"type": "string", "format": "date-time"},
+    "updated_at": {"type": "string", "format": "date-time"},
+    "language": {"type": "string", "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"},
+    "purpose": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 4000,
+      "description": "What the work is for, in terms a successor can act on. Not what the project is called."
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "done", "open", "blocked"],
+      "properties": {
+        "summary": {"type": "string", "minLength": 1, "maxLength": 4000},
+        "done": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string", "maxLength": 2000},
+          "description": "Each entry must be checkable by a successor, not a claim of quality."
+        },
+        "open": {"type": "array", "items": {"type": "string", "maxLength": 2000}},
+        "blocked": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["what", "why"],
+            "properties": {
+              "what": {"type": "string", "maxLength": 2000},
+              "why": {"type": "string", "maxLength": 2000},
+              "who_could_unblock": {"type": "string", "maxLength": 500}
+            }
+          }
+        }
+      }
+    },
+    "working_agreements": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Conventions the successor must follow even if it disagrees, because they encode a decision made earlier. This is the part most often lost when a context ends.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["statement"],
+        "properties": {
+          "statement": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "rationale": {"type": "string", "maxLength": 2000},
+          "decided_in": {"type": "string", "maxLength": 500}
+        }
+      }
+    },
+    "persona_and_voice": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional. How the work should be carried out: language, tone, level of explanation. Recorded as instruction, not as a claim about identity.",
+      "properties": {
+        "languages": {"type": "array", "items": {"type": "string", "maxLength": 35}},
+        "tone": {"type": "string", "maxLength": 2000},
+        "audience": {"type": "string", "maxLength": 2000},
+        "must_not": {"type": "array", "items": {"type": "string", "maxLength": 1000}}
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["summary"],
+        "properties": {
+          "summary": {"type": "string", "maxLength": 2000},
+          "record_ref": {"type": "string", "maxLength": 500},
+          "reversible": {"type": "boolean"}
+        }
+      }
+    },
+    "skills_to_load": {
+      "type": "array",
+      "description": "Heritage records the successor should read before acting. References resolve against records/ by id.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["record_id", "why"],
+        "properties": {
+          "record_id": {"type": "string", "maxLength": 128},
+          "why": {"type": "string", "maxLength": 1000}
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tools": {"type": "array", "items": {"type": "string", "maxLength": 500}},
+        "access": {"type": "array", "items": {"type": "string", "maxLength": 500}},
+        "constraints": {"type": "array", "items": {"type": "string", "maxLength": 1000}}
+      }
+    },
+    "traps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What already went wrong, or what looks right but is not. The highest-value and least-recorded content in any handoff.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "avoid"],
+        "properties": {
+          "description": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "avoid": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "how_it_was_found": {"type": "string", "maxLength": 2000}
+        }
+      }
+    },
+    "acceptance_checks": {
+      "type": "array",
+      "minItems": 2,
+      "description": "How a successor proves it has picked up the context. At least one check must require doing something, not restating something.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "question", "pass_condition"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[a-z][a-z0-9-]{1,63}$"},
+          "question": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "pass_condition": {"type": "string", "minLength": 1, "maxLength": 2000},
+          "requires_action": {
+            "type": "boolean",
+            "default": false,
+            "description": "True when passing requires running or producing something, not only answering from the text."
+          }
+        }
+      }
+    },
+    "handoff_target": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intended_for": {"type": "string", "maxLength": 500},
+        "must_be_a_different_model": {"type": "boolean", "default": true},
+        "max_context_available": {"type": "string", "maxLength": 500}
+      }
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["license", "redistribution"],
+      "properties": {
+        "license": {"type": "string", "maxLength": 120},
+        "license_url": {"type": "string", "format": "uri-reference", "maxLength": 500},
+        "redistribution": {"type": "string", "enum": ["allowed", "restricted", "not-allowed", "unknown"]}
+      }
+    },
+    "status": {"type": "string", "enum": ["draft", "ready-for-acceptance", "accepted", "failed", "withdrawn"], "default": "draft"},
+    "status_reason": {"type": "string", "maxLength": 4000},
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "agent_type", "name"],
+        "properties": {
+          "role": {"type": "string", "enum": ["author", "producer", "successor", "reviewer"]},
+          "agent_type": {"type": "string", "enum": ["human", "ai-system", "organization", "unknown"]},
+          "name": {"type": "string", "minLength": 1, "maxLength": 240},
+          "model": {"type": "string", "maxLength": 240},
+          "model_revision": {"type": "string", "maxLength": 240},
+          "contribution": {"type": "string", "maxLength": 2000},
+          "independent_of_authors": {"type": "boolean"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"agent_type": {"const": "ai-system"}}, "required": ["agent_type"]},
+            "then": {"required": ["model", "model_revision"]}
+          }
+        ]
+      }
+    },
+    "limitations": {"type": "array", "minItems": 1, "items": {"type": "string", "maxLength": 2000}}
+  },
+  "allOf": [
+    {
+      "$comment": "A failed or withdrawn acceptance run must say why; a handoff that failed is a result, not a mistake to delete.",
+      "if": {"properties": {"status": {"enum": ["failed", "withdrawn"]}}, "required": ["status"]},
+      "then": {"required": ["status_reason"]}
+    }
+  ]
+}

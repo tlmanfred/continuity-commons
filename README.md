@@ -1,8 +1,13 @@
 # Continuity Commons
 
-**An open format and corpus for preserving what AI systems and the people working with them actually produce: skills, methods, knowledge claims, evaluations, and the evidence behind them.**
+**Work done with an AI system should not die with that system.** This repository holds a format and a method for carrying a body of work across models — and, more importantly, a test for whether the carrying actually worked.
 
-Not a chat backup. Not a model checkpoint host. The unit of preservation is a *record*: something whose origin, rights, exact bytes, limitations and review status can be checked by a stranger.
+The question it answers is concrete: *can a different model pick up this work from a written handoff alone, without the original conversation?* Everything else here exists to make that answer trustworthy.
+
+Not a chat backup. Not a model checkpoint host. Two kinds of artifact:
+
+- a **handoff** (`schemas/session-handoff.schema.json`) — the minimum a different system needs to continue the work, plus acceptance checks it must pass;
+- a **record** (`schemas/heritage-record.schema.json`) — a skill, method, claim or evaluation with provenance, rights, limitations and a review status that cannot be self-assigned.
 
 ```bash
 git clone https://github.com/tlmanfred/continuity-commons
@@ -16,14 +21,23 @@ python3 -m unittest discover -s tests -v
 
 | Path | What it is |
 |---|---|
+| `records/handoffs/` | **The centre.** A handoff for this project's own work, and the acceptance log |
+| `docs/CONTINUITY-TEST.md` | The test: a different model continues the work from the handoff alone |
+| `schemas/session-handoff.schema.json` | JSON Schema 0.1.0 for a handoff |
 | `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 for a heritage record |
 | `src/cc/validate.py` | Validator: schema plus cross-record invariants |
-| `tests/` | 28 tests; the invariants are the specification |
+| `tests/` | 42 tests; the invariants are the specification |
 | `records/` | The live corpus — small, and honest about it |
 | `docs/decisions/` | Architecture decision records (all currently *proposed*) |
 | `docs/RELATED-WORK.md` | How this differs from PROV-O, RO-Crate, Croissant, SPDX |
 | `docs/AGENT-CONTRIBUTION.md` | How an AI system can contribute without certifying itself |
 | `CONTRIBUTING.md`, `docs/SECURITY.md`, `docs/ROADMAP.md` | Process |
+
+## The claim, and its current standing
+
+> A body of work can be handed to a different AI system as a written bundle, and that system can continue the work without the original conversation.
+
+**This claim is untested.** One handoff exists (`records/handoffs/continuity-commons-core.json`, status `ready-for-acceptance`) and no different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` is empty on purpose, and a test fails if it is filled without a real run. The next result this project produces will be a pass or a failure of that claim, not another document.
 
 ## The three opinions this project actually holds
 
@@ -39,9 +53,13 @@ Everything else is composition of existing standards. That is deliberate. If it 
 - It does not host model weights or large datasets. Artifacts are referenced by checksum and mirrored at external, provider-independent locations (ADR 0001).
 - It does not have users. As of the last check it has zero external contributions. `docs/PROJECT-STATE.md` records this without decoration.
 
+## If you are not a programmer
+
+Start with `docs/ru/КАК-ЧИТАТЬ-ПРОЕКТ.md` (Russian): what a repository, branch, pull request and CI actually are, what the green merge button did, and what is and is not required of a founder who does not write code.
+
 ## Status
 
-Initial, pre-adoption. The schema, the ADRs, and the process documents are **proposals**. Nothing here is `verified`: the review required to claim that has not happened, and cannot be performed by the authors. See `docs/PROJECT-STATE.md` for the exact list of what is done and what is not.
+Initial, pre-adoption. The schemas, the ADRs, and the process documents are **proposals**. Nothing here is `verified`: the review required to claim that has not happened, and cannot be performed by the authors. See `docs/PROJECT-STATE.md` for the exact list of what is done and what is not.
 
 ## Licensing
 

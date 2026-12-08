@@ -27,8 +27,15 @@ from pathlib import Path
 from typing import Any, Iterable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SCHEMA_PATH = REPO_ROOT / "schemas" / "heritage-record.schema.json"
 RECORDS_DIR = REPO_ROOT / "records"
+
+# Each target kind: (glob root, schema file). Every JSON file under the root is
+# validated against the matching schema. Keeping this mapping in one place is
+# deliberate -- the alternative is a bespoke check per directory.
+KINDS = {
+    "heritage": ("records", "schemas/heritage-record.schema.json"),
+    "handoff": ("records/handoffs", "schemas/session-handoff.schema.json"),
+}
 
 # Directories that contain example or fixture records and must not be treated
 # as part of the live corpus.
@@ -66,7 +73,8 @@ def display_path(path: str | Path) -> str:
         return str(path)
 
 
-def load_schema() -> dict[str, Any]:
+def load_schema(path: Path | None = None) -> dict[str, Any]:
+    path = path or (REPO_ROOT / KINDS["heritage"][1])
     try:
         import jsonschema  # noqa: F401
     except ImportError:
@@ -77,7 +85,7 @@ def load_schema() -> dict[str, Any]:
         )
         raise SystemExit(2)
 
-    with SCHEMA_PATH.open(encoding="utf-8") as handle:
+    with path.open(encoding="utf-8") as handle:
         schema = json.load(handle)
     try:
         import jsonschema
@@ -87,6 +95,23 @@ def load_schema() -> dict[str, Any]:
         print(f"error: schema is not a valid Draft 2020-12 schema: {exc}", file=sys.stderr)
         raise SystemExit(2) from exc
     return schema
+
+
+def schema_for(path: Path) -> Path:
+    """Pick the schema by location, so that --json reports stay unambiguous.
+
+    Path-based rather than content-sniffed: a mis-filed record must fail as a
+    heritage record, not silently validate as something else. Any path inside a
+    'handoffs' directory is a handoff, which also keeps temporary corpora used
+    by the tests working.
+    """
+    if "handoffs" in Path(path).parts:
+        return REPO_ROOT / KINDS["handoff"][1]
+    return REPO_ROOT / KINDS["heritage"][1]
+
+
+def load_schemas() -> dict[Path, dict[str, Any]]:
+    return {REPO_ROOT / rel: load_schema(REPO_ROOT / rel) for _, rel in KINDS.values()}
 
 
 def discover_records(targets: Iterable[Path]) -> list[Path]:
@@ -114,6 +139,53 @@ def validate_against_schema(record: dict[str, Any], path: Path, schema: dict[str
     for error in sorted(validator.iter_errors(record), key=lambda e: list(e.absolute_path)):
         location = "/".join(str(part) for part in error.absolute_path) or "<root>"
         report.add(path, "schema", f"{location}: {error.message}")
+
+
+def validate_handoffs(records: dict[Path, dict[str, Any]], report: Report) -> None:
+    """Cross-record checks that apply to handoffs only."""
+    heritage_ids: set[str] = set()
+    for path, record in records.items():
+        if schema_for(path).name != "heritage-record.schema.json":
+            continue
+        if isinstance(record.get("id"), str):
+            heritage_ids.add(record["id"])
+
+    for path, record in records.items():
+        if schema_for(path).name != "session-handoff.schema.json":
+            continue
+
+        for entry in record.get("skills_to_load", []) or []:
+            record_id = entry.get("record_id") if isinstance(entry, dict) else None
+            if isinstance(record_id, str) and record_id not in heritage_ids:
+                report.add(path, "unresolved-skill", f"skills_to_load -> '{record_id}' is not a heritage record in this repository")
+
+        checks = record.get("acceptance_checks") or []
+        if checks and not any(isinstance(c, dict) and c.get("requires_action") for c in checks):
+            report.add(
+                path,
+                "weak-acceptance",
+                "no acceptance check requires action; a handoff that can be passed by paraphrasing itself measures nothing",
+            )
+
+        if record.get("status") == "accepted":
+            successors = [
+                c for c in record.get("contributors", [])
+                if isinstance(c, dict) and c.get("role") == "successor"
+            ]
+            if not successors:
+                report.add(path, "unaccepted", "status 'accepted' requires a contributor with role 'successor'")
+            authors = {
+                (c.get("name"), c.get("model"))
+                for c in record.get("contributors", [])
+                if isinstance(c, dict) and c.get("role") in ("author", "producer")
+            }
+            for successor in successors:
+                if (successor.get("name"), successor.get("model")) in authors:
+                    report.add(
+                        path,
+                        "self-acceptance",
+                        f"successor '{successor.get('name')}' is also an author; a handoff cannot be accepted by its own author",
+                    )
 
 
 def validate_repository_invariants(records: dict[Path, dict[str, Any]], report: Report) -> None:
@@ -185,7 +257,7 @@ def validate_relationships(
 
 
 def run(targets: list[Path]) -> Report:
-    schema = load_schema()
+    schemas = load_schemas()
     report = Report()
     paths = discover_records(targets)
     records: dict[Path, dict[str, Any]] = {}
@@ -201,10 +273,11 @@ def run(targets: list[Path]) -> Report:
             report.add(path, "invalid-json", "top-level value must be an object")
             continue
         report.checked += 1
-        validate_against_schema(record, path, schema, report)
+        validate_against_schema(record, path, schemas[schema_for(path)], report)
         records[path] = record
 
     validate_repository_invariants(records, report)
+    validate_handoffs(records, report)
     return report
 
 
