@@ -12,7 +12,7 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 |---|---|---|
 | Schema is a valid Draft 2020-12 schema | `python3 src/cc/validate.py` | passes; `Draft202012Validator.check_schema` clean |
 | Corpus validates against schema 0.2.0 | `python3 src/cc/validate.py` | `ok: 3 record(s) checked, 0 problem(s)` |
-| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 26 tests ... OK` |
+| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 28 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
 | CI workflow exists | `.github/workflows/validate.yml` | written, **has never run** — not yet on the default branch |
 

@@ -162,7 +162,7 @@ This is a logical structure, not a requirement to create every directory immedia
 ## 11. Immediate implementation order
 
 1. ~~Publish the README, charter, storage architecture, and project-state record.~~ Done.
-2. ~~Add the manifest schema and a validator test.~~ Done: schema 0.2.0 in `schemas/`, validator in `src/cc/validate.py`, 26 tests in `tests/`.
+2. ~~Add the manifest schema and a validator test.~~ Done: schema 0.2.0 in `schemas/`, validator in `src/cc/validate.py`, 28 tests in `tests/`.
 3. ~~Add one small example record and verify that it validates.~~ Done: example converted to 0.2.0, and three live records added under `records/`.
 4. ~~Add a CI workflow that runs the validators and tests.~~ Written at `.github/workflows/validate.yml`; it has not yet run on the default branch, so treat this as unverified.
 5. Add a reviewed release process; only then connect Zenodo and enable immutable releases.

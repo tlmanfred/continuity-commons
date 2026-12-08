@@ -278,6 +278,26 @@ class LiveCorpusTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn("0 record(s) checked", result.stdout, "the corpus must not be empty")
 
+    def test_published_example_validates(self):
+        """The example shipped in schemas/ must satisfy the schema it illustrates."""
+        import jsonschema
+
+        schema = json.loads((REPO_ROOT / "schemas" / "heritage-record.schema.json").read_text(encoding="utf-8"))
+        example = json.loads((REPO_ROOT / "schemas" / "examples" / "skill-record.example.json").read_text(encoding="utf-8"))
+        validator = jsonschema.Draft202012Validator(schema, format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER)
+        errors = sorted(validator.iter_errors(example), key=lambda e: list(e.absolute_path))
+        self.assertEqual(errors, [], [e.message for e in errors])
+
+    def test_schema_index_matches_files(self):
+        """A published schema whose bytes moved without the index is a silent identity break."""
+        result = subprocess.run(
+            [sys.executable, str(REPO_ROOT / "scripts" / "update-schema-index.py"), "--check"],
+            capture_output=True,
+            text=True,
+            cwd=REPO_ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

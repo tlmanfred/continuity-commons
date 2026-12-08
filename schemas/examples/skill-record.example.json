@@ -10,8 +10,17 @@
   "contributors": [
     {
       "role": "author",
-      "agent_type": "mixed",
-      "name": "Illustrative example"
+      "agent_type": "human",
+      "name": "Illustrative example author",
+      "contribution": "Shows how a human contribution is recorded."
+    },
+    {
+      "role": "producer",
+      "agent_type": "ai-system",
+      "name": "Illustrative example system",
+      "model": "example-model",
+      "model_revision": "example-revision",
+      "contribution": "Shows how an AI contributor must name its model and revision. Mixed authorship is written as two entries, never as one blended label."
     }
   ],
   "source_refs": [],
@@ -42,5 +51,7 @@
     "Structural validity of this file proves nothing about its usefulness.",
     "It is intentionally not 'reviewed' or 'verified'."
   ],
-  "tags": ["example"]
+  "tags": [
+    "example"
+  ]
 }
