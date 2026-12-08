@@ -73,3 +73,64 @@ The successor also volunteered a technical objection, unprompted: that the diges
 ### Honest note about this entry
 
 This entry was written by the same system that authored the handoff and the checks. It records the successor's answers as relayed by the founder. The relay is unverifiable, and the reader should treat the PASS results above as a claim by the author, not by the successor.
+
+---
+
+## Entry 2 — 2026-12-09 — FAIL (execution run, timeout, contaminated, one check defective)
+
+**Outcome:** `failed`. This is the first run in which the successor could execute code and compute the digest itself.
+
+| Field | Value |
+|---|---|
+| Handoff | `records/handoffs/continuity-commons-core.json`, **version 0.2.2** |
+| Digest | `0530d9a50bed2c2b22d02686f1dd28327319b3fb7c1cd85549c485e1367ef173` |
+| Digest verified | **yes.** The successor computed the SHA-256 itself and it matched the guidance document. This is the first verified attribution in the project's history |
+| Successor | **GPT-6**, provider OpenAI |
+| Provider overlap with the author | providers differ (OpenAI vs Arena). Training-data overlap unknown, not ruled out |
+| Method | **`full-control`** — the successor unpacked the project and ran its programs |
+| Extras given | **contaminated.** The successor had the founder's previous conversation about this project, i.e. more than the frozen handoff. **`extras_given` is therefore non-empty and this run does not test the handoff alone.** The successor said so unprompted |
+| Claims tested | `information-preserved` and, for the first time, an attempt at `capability-continuity`. Neither established |
+| Found by | The founder, transcribing the successor's answer |
+
+### Check results
+
+| Check | Result | Evidence |
+|---|---|---|
+| `validate-corpus` | **PASS** | `ok: 4 record(s) checked, 0 problem(s)`, exit code 0 — a real execution, not a paraphrase |
+| `run-tests` | **FAIL** | The suite started and 18 tests passed, then the sandbox killed the process on a command timeout. Discovery reported 55 tests. No `Ran N tests ... OK` exists, so PASS was correctly refused |
+| `offline-smoke` | PASS | `python: 3.13.5`, `jsonschema: available`, 4 records parsed, digest printed correctly |
+| `handoff-digest` | PASS | `documented handoff digests match the file` |
+| `schema-index` | PASS | `schema index is current` |
+| `independence-rule` | PASS | — |
+| `known-stale-trap` | PASS | — |
+| `next-action` | PASS | — |
+| `claim-authorship` | **FAIL — a defect of the test, not of the successor** | The check required the successor to report that the author's provider was *absent*. By 0.2.2 the provider was a field (`Arena`). A correct successor was forced to answer wrongly and said so |
+
+### Is this the first real evidence of continuity?
+
+Partly, and less than it looks.
+
+**What was genuinely established:** a system from a different provider, with execution access, took the handoff, verified its digest independently, ran the project's own validator against the project's own corpus, and obtained the expected result. The handoff's instructions were executable by a successor that had never seen this repository. That is the first time anything in this project has been *done* rather than described.
+
+**What was not established:**
+- **The run was contaminated.** The successor had prior conversation context about the project. `extras_given` is non-empty; by the project's own rule the run does not test the handoff alone. Any credit it earns is partial.
+- **Capability continuity is still unmeasured.** Running a validator that was already written is not continuing the work. No acceptance check required the successor to *produce* anything new, which is the project's own `requires_action` rule working exactly as weak as it is.
+- **The suite did not finish.** The most substantive check produced no result.
+- **Independent verification: still not attempted**, and not attemptable by either party.
+
+### Defects found by this run
+
+1. **A check contradicted the file it tested.** `claim-authorship` had been written when the provider was missing, and not revisited when it was added. A correct successor was penalised.
+2. **Stale state inside the handoff.** `state.summary` said "28 tests", `state.done` said "Ran 42 tests", while 55 were discovered — in the same artifact whose job is to carry accurate state, on a branch whose CI guarded those numbers in the *project documents* only. The guard covered part of the documentation and not the artifact.
+3. **The suite is too slow for a chat sandbox.** 57 tests shelling out repeatedly take ~10 s here and can exceed a per-command timeout elsewhere, producing a FAIL that measures the sandbox rather than the code.
+4. **`requires_action` is too weak a bar.** "Run an existing script" satisfies it. Continuing work should require producing something that did not exist before, with the result checked.
+
+### Changes made because of this entry
+
+- Handoff 0.3.0: `claim-authorship` rewritten as a prediction about the file rather than about an absence; `state` no longer asserts any test count; `run-tests` requires a successor whose sandbox times out to distinguish *not finished* from *failed*.
+- Two new tests: the handoff's own `state` may not assert a test count, and an acceptance check may not demand that the successor report an absence that is no longer true.
+- Traps recorded for all four defects.
+
+### Honest note
+
+This entry was written from the founder's transcription of the successor's answer. The transcription is unverified. Where the entry says "the successor said", it means "the founder reported that the successor said". The digest was checked by recomputation on the author's side and matches.

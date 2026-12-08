@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -267,6 +268,21 @@ class LiveHandoffTests(unittest.TestCase):
             self.assertIn(required, log, f"the log must have a '{required}' column")
         for line in entries:
             self.assertRegex(line, r"^## Entry \d+ — \d{4}-\d{2}-\d{2} —", f"malformed entry heading: {line}")
+
+    def test_core_handoff_requires_producing_something_new(self):
+        """Running an existing script is not continuing the work. At least one check
+        must require the successor to produce content that did not exist before."""
+        record = json.loads(LIVE_HANDOFF.read_text(encoding="utf-8"))
+        checks = record["acceptance_checks"]
+        generative = [
+            c for c in checks
+            if c.get("requires_action") and re.search(r"create|compose|produce|write|add one", json.dumps(c), re.I)
+        ]
+        self.assertTrue(
+            generative,
+            "no acceptance check requires the successor to produce something new; "
+            "re-running existing tooling cannot establish capability continuity",
+        )
 
     def test_core_handoff_declares_provider_of_author(self):
         record = json.loads(LIVE_HANDOFF.read_text(encoding="utf-8"))

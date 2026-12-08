@@ -27,6 +27,7 @@ DEFAULT = REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json"
 DOCS = [
     "docs/PROJECT-STATE.md",
     "docs/ru/АРГУМЕНТ-ПЕРЕДАЧИ.md",
+    "docs/ru/ЗАДАНИЕ-ДЛЯ-CHATGPT.md",
 ]
 PATTERN = re.compile(r"\b[0-9a-f]{64}\b")
 

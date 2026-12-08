@@ -294,6 +294,37 @@ class DocumentationConsistencyTests(unittest.TestCase):
             quoted = set(re.findall(r"Ran (\d+) tests", text))
             self.assertEqual(quoted, {actual}, f"{rel} quotes {quoted or 'nothing'}, suite reports {actual}")
 
+    def test_handoff_state_does_not_assert_stale_test_counts(self):
+        """The guard must cover the handoff, not only the project documents.
+
+        The second acceptance run found 'state' saying 28 tests and 'done' saying
+        42 while 55 existed, on a branch whose CI claimed to check exactly this.
+        """
+        record = json.loads((REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json").read_text(encoding="utf-8"))
+        for field_name, value in record.get("state", {}).items():
+            if field_name in {"done", "open", "blocked", "summary"}:
+                text = json.dumps(value)
+                stale = re.search(r"\b(?:Ran\s+)?(\d{2,3})\s+(?:tests?|тест\w*)\b", text)
+                self.assertIsNone(
+                    stale,
+                    f"handoff state.{field_name} asserts a test count ({stale.group(0) if stale else ''}); "
+                    f"state must describe the rule, not a number that drifts",
+                )
+
+    def test_acceptance_checks_match_the_current_handoff(self):
+        """A check whose correct answer changed between versions forces a correct successor to fail."""
+        record = json.loads((REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json").read_text(encoding="utf-8"))
+        authors = [c for c in record["contributors"] if c.get("role") == "author"]
+        providers = {a.get("provider") for a in authors}
+        self.assertTrue(all(providers), "this test assumes AI authors state a provider")
+        for check in record["acceptance_checks"]:
+            text = json.dumps(check).lower()
+            if "provider is not stated" in text or "not stated in the handoff" in text:
+                self.fail(
+                    f"check '{check['id']}' demands the successor report that the author's provider is absent, "
+                    f"but providers are present ({sorted(p for p in providers if p)})"
+                )
+
     def test_no_document_hardcodes_a_test_count_into_a_check(self):
         """Acceptance checks must require a figure to be obtained, not restated."""
         record = json.loads((REPO_ROOT / "records" / "handoffs" / "continuity-commons-core.json").read_text(encoding="utf-8"))
