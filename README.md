@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -v
 | `schemas/session-handoff.schema.json` | JSON Schema 0.2.0 for a handoff |
 | `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 for a heritage record |
 | `src/cc/validate.py` | Validator: schema plus cross-record invariants |
-| `tests/` | 58 tests; the invariants are the specification |
+| `tests/` | 59 tests; the invariants are the specification |
 | `records/` | The live corpus — small, and honest about it |
 | `docs/decisions/` | Architecture decision records (all currently *proposed*) |
 | `docs/RELATED-WORK.md` | How this differs from PROV-O, RO-Crate, Croissant, SPDX |
@@ -47,7 +47,17 @@ It is one of three different achievements, and none implies the others:
 
 The schema forces every acceptance run to declare which of these it speaks to, and the validator refuses an acceptance that calls itself independent while listing no shared error sources.
 
-**This claim is untested.** One handoff exists (`records/handoffs/continuity-commons-core.json`, status `ready-for-acceptance`) and no different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` is empty on purpose, and a test fails if it is filled without a real run. The next result this project produces will be a pass or a failure of that claim, not another document.
+**Two acceptance runs have been attempted. Both failed. The claim is still untested in the mode that could establish it.**
+
+| Run | Successor | What happened |
+|---|---|---|
+| 1 | ChatGPT / OpenAI, text only | No execution access; digest unverified; a check contained a hard-coded count |
+| 2 | GPT-6 / OpenAI, full execution | Successor verified the digest itself and ran the validator successfully; the suite was killed by a sandbox timeout; the successor found three defects in the checks; the run was contaminated by prior conversation |
+| 3 | GPT-6 / OpenAI, from a ZIP | Same timeout; documentation claims contradicted the log; a date in the future; `compose-new-record` not attempted |
+
+`records/handoffs/ACCEPTANCE-LOG.md` holds Entries 1 and 2. Entry 3 is being prepared — it has not been recorded yet, because none of the three runs had both execution access and a clean context.
+
+The next result this project produces will be a pass or a failure of that claim in a clean session, not another document.
 
 ## The three opinions this project actually holds
 
@@ -61,7 +71,7 @@ Everything else is composition of existing standards. That is deliberate. If it 
 
 - It does not claim that current AI systems are conscious, or that copying weights copies a person. Technical continuity and subjective continuity are different questions and this repository only addresses the first.
 - It does not host model weights or large datasets. Artifacts are referenced by checksum and mirrored at external, provider-independent locations (ADR 0001).
-- It does not have users. As of the last check it has zero external contributions. `docs/PROJECT-STATE.md` records this without decoration.
+- It does not have users in the ordinary sense. Three acceptance runs were performed by one person and one external model; there are still zero external contributions. `docs/PROJECT-STATE.md` records this without decoration.
 
 ## If you are not a programmer
 

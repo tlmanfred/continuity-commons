@@ -284,6 +284,21 @@ class LiveHandoffTests(unittest.TestCase):
             "re-running existing tooling cannot establish capability continuity",
         )
 
+    def test_log_dates_are_not_in_the_future(self):
+        """A guessed date presented as a fact is the failure this project exists to prevent."""
+        import datetime as dt
+
+        today = dt.datetime.now(dt.timezone.utc).date()
+        log = (REPO_ROOT / "records" / "handoffs" / "ACCEPTANCE-LOG.md").read_text(encoding="utf-8")
+        dates = re.findall(r"^## Entry \d+ — (\d{4}-\d{2}-\d{2}) —", log, re.M)
+        self.assertTrue(dates, "the log must contain at least one dated entry heading")
+        for value in dates:
+            entry_date = dt.date.fromisoformat(value)
+            self.assertLessEqual(
+                entry_date, today,
+                f"acceptance entry dated {value} is in the future; run dates must be observed, not guessed",
+            )
+
     def test_core_handoff_declares_provider_of_author(self):
         record = json.loads(LIVE_HANDOFF.read_text(encoding="utf-8"))
         authors = [c for c in record["contributors"] if c.get("role") == "author"]
