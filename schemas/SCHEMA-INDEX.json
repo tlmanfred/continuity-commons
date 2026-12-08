@@ -7,8 +7,8 @@
   "files": [
     {
       "path": "schemas/heritage-record.schema.json",
-      "sha256": "86220f3d5f6c82011a1718345a2244991cbc66eefa03c841aea3a7e44a067ac7",
-      "size_bytes": 13939
+      "sha256": "6ae3df2951322449f0977158c55557deb1be4d3856729761d58826f578383440",
+      "size_bytes": 19055
     },
     {
       "path": "schemas/session-handoff.schema.json",

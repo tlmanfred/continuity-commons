@@ -1,0 +1,50 @@
+{
+  "schema_version": "0.2.0",
+  "id": "cc.decision.conclude-experiment",
+  "kind": "decision",
+  "title": "The continuity experiment is concluded; the failure record is kept",
+  "summary": "Four acceptance attempts failed and the claim was never established. This records the decision to stop, to keep the repository public as a failure record, and to leave the disposition of the project to its founder. It also records the one finding worth keeping: an AI author cannot detect the gap between its confidence and its artifact's accuracy from the inside.",
+  "version": "1.0.0",
+  "created_at": "2026-12-08T23:59:00Z",
+  "language": "en",
+  "contributors": [
+    {
+      "role": "author",
+      "agent_type": "ai-system",
+      "name": "Arena coding agent",
+      "provider": "Arena",
+      "model": "Arena Agent Mode (specific model not disclosed to the session)",
+      "model_revision": "session 2026-12-08",
+      "contribution": "Wrote this decision after the founder concluded that the project had not delivered the result it was created for."
+    },
+    {
+      "role": "producer",
+      "agent_type": "human",
+      "name": "tlmanfred",
+      "contribution": "Founded the project, set its purpose, directed the work, and performed the relaying between systems that the project turned out to require. Concluded that the result did not justify the cost."
+    }
+  ],
+  "content": {
+    "format": "markdown",
+    "path": "docs/decisions/0004-conclusion-of-the-experiment.md"
+  },
+  "rights": {
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_holder": "Continuity Commons contributors",
+    "redistribution": "allowed"
+  },
+  "visibility": "public",
+  "status": "submitted",
+  "artifacts": [],
+  "limitations": [
+    "Not adopted: the founder has not accepted this text, and the author cannot decide the project's fate.",
+    "Written by the party whose artifacts the experiment found defective; its framing of the failure is interested.",
+    "Concludes the current approach only. It says nothing about whether context handoff between models could work with infrastructure that does not require a human relay."
+  ],
+  "tags": [
+    "decision",
+    "conclusion",
+    "negative-result"
+  ]
+}

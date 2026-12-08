@@ -12,7 +12,7 @@
 |---|---|---|
 | Схема — валидная схема Draft 2020-12 | `python3 src/cc/validate.py` | проходит |
 | Корпус и передачи валидны | `python3 src/cc/validate.py` | `ok: 4 record(s) checked, 0 problem(s)` |
-| Набор тестов | `python3 -m unittest discover -s tests -v` | `Ran 59 tests ... OK` |
+| Набор тестов | `python3 -m unittest discover -s tests -v` | `Ran 60 tests ... OK` |
 | Индекс схем актуален | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
 | CI запускается на каждый push и PR | Actions → `validate` | **зелёный**: среди прогонов 8 декабря — слияния в `main` PR #2 (48056490429), #3 (48058133371) и #4 (48059927550) |
 
@@ -36,7 +36,7 @@
 
 - Схема 0.2.0: участники с идентификацией модели, поле `content`, `claims`, `usage`, принудительные инварианты независимости и замещения, неизменяемый `$id`, хеши в нижнем регистре. Обоснование — `docs/decisions/0003-schema-v0.2.md`.
 - Валидатор с шестью межзаписными инвариантами, которые JSON Schema не выражает.
-- 59 тестов; каждый меняет одно поле, поэтому падение называет нарушенный инвариант.
+- 60 тестов; каждый меняет одно поле, поэтому падение называет нарушенный инвариант.
 - CI: проверка индекса, валидатор, тесты, поиск учётных данных.
 - Первый живой корпус: один навык, одна оценка, одна запись решения. Все три — `submitted` или `draft`.
 - `CONTRIBUTING.md`, `docs/AGENT-CONTRIBUTION.md`, `docs/SECURITY.md`, `docs/RELATED-WORK.md`, `docs/ROADMAP.md`.
