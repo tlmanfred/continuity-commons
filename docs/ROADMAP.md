@@ -4,13 +4,21 @@
 
 The ordering principle: **prove the format against one real artifact before adding features.** Everything below is subordinate to that.
 
-## Now — make the repository check itself
+## Now — the first result
+
+- [ ] **First handoff acceptance.** Freeze `records/handoffs/continuity-commons-core.json`, give it to a different model with no transcript and no hints, run the five acceptance checks, record the outcome in `ACCEPTANCE-LOG.md`. Instruction in plain Russian: `docs/ru/ПЕРВЫЙ-ТЕСТ.md`. This is the project's first real result, pass or fail.
+- [ ] **Second acceptance, different provider.** The first may pass for reasons unrelated to the handoff; a second successor on a different stack is the cheapest control.
+- [ ] **Describe a real conversation.** Produce a handoff from an actual body of work with ChatGPT (the founder's own), not from this repository's session, and accept it the same way.
+
+## Done — the repository checks itself
 
 - [x] Validator for the schema and cross-record invariants (`src/cc/validate.py`).
-- [x] 26-test suite covering structural, epistemic and provenance invariants.
+- [x] 42-test suite covering structural, epistemic, provenance and handoff invariants.
 - [x] CI workflow running index check, validator, tests, credential grep.
 - [x] Schema 0.2.0 with enforced independence and supersession invariants.
 - [x] First live records: one skill, one evaluation, one decision.
+- [x] Handoff schema 0.1.0, first handoff bundle, acceptance log and the continuity test method.
+- [x] 42 tests, including the ones that forbid an unfilled acceptance log from being filled without a real run.
 - [x] Agent-contribution policy, security policy, related-work analysis.
 
 ## Next — the test the project cannot skip

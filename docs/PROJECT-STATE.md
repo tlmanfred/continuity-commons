@@ -11,8 +11,8 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 | Check | Command | Result |
 |---|---|---|
 | Schema is a valid Draft 2020-12 schema | `python3 src/cc/validate.py` | passes; `Draft202012Validator.check_schema` clean |
-| Corpus validates against schema 0.2.0 | `python3 src/cc/validate.py` | `ok: 3 record(s) checked, 0 problem(s)` |
-| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 28 tests ... OK` |
+| Corpus and handoffs validate | `python3 src/cc/validate.py` | `ok: 4 record(s) checked, 0 problem(s)` |
+| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 42 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
 | CI workflow runs on every push and PR | Actions → `validate` | **green**: 5 runs recorded on 2026-12-08, including the merge to `main` (run 48056490429) |
 
@@ -25,13 +25,23 @@ A workflow file is a proposal to a service; a recorded green run is the evidence
 - One merged pull request (#1), squash-merged, no reviewers, empty description.
 - Zero stars, zero forks, zero issues, no CI runs.
 
-## What this branch changes
+## The central claim and its status
+
+The project now states one testable claim: **a body of work can be handed to a different AI system as a written bundle, and that system continues the work without the original conversation.**
+
+Status on 2026-12-08: **untested.** One handoff exists at `records/handoffs/continuity-commons-core.json` (status `ready-for-acceptance`, digest `a9fc13ae32cf3174b4748cc022629f77b59822b4503d8349d71e6fcaefe45048`). No different model has been given it. `records/handoffs/ACCEPTANCE-LOG.md` contains no entries, and `tests/test_handoff.py` fails if an entry appears without a real run. Method: `docs/CONTINUITY-TEST.md`.
+
+This is deliberately the least protected part of the repository: it is a JSON file that any person can read, copy and paste into another model in ten minutes. `docs/ru/ПЕРВЫЙ-ТЕСТ.md` is the instruction for doing exactly that.
+
+## What the merged work changed
 
 - Schema 0.2.0: contributors with model identity, content, claims, usage, enforced independence and supersession, immutable `$id`, lowercase digests. Rationale in `docs/decisions/0003-schema-v0.2.md`.
 - Validator with six cross-record invariants that JSON Schema cannot express on its own.
 - 26-test suite; each test mutates one field so a failure names the invariant.
 - CI workflow: index check, validator, tests, credential grep.
 - First live corpus: one skill, one evaluation, one decision record. All three `submitted` or `draft`.
+- Handoff schema 0.1.0 and the first handoff bundle, with an acceptance log that is empty by construction.
+- `docs/CONTINUITY-TEST.md` and `docs/ru/ПЕРВЫЙ-ТЕСТ.md`: the method, and a ten-minute instruction for performing it.
 - `CONTRIBUTING.md`, `docs/AGENT-CONTRIBUTION.md`, `docs/SECURITY.md`, `docs/RELATED-WORK.md`, `docs/ROADMAP.md`.
 - README rewritten around a claim a reader can check in two commands, with the philosophy moved to one section.
 
@@ -39,6 +49,7 @@ A workflow file is a proposal to a service; a recorded green run is the evidence
 
 - **Nothing is `verified`.** No independent reviewer has examined any record. By this project's own rules, that status is unavailable to the authors.
 - **No external artifact has been deposited.** The manifest mechanism is described and enforced for shape, and has never been used for real bytes. ADR 0001 is untested against the case it exists for.
+- **The central claim is untested.** No different model has received a handoff. Until one does, the project's headline is a hypothesis with a procedure attached, not a result.
 - **The corpus is a demonstration, not a body of knowledge.** Three records, written by one system, about its own work on this repository. That is close to the definition of a closed loop.
 - **No comparison against PROV-O/RO-Crate has been run.** `docs/RELATED-WORK.md` argues differentiation without measuring it.
 - **The charter and all three ADRs remain `proposed`.** Adoption requires a recorded decision by someone other than their author.

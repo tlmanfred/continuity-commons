@@ -1,0 +1,207 @@
+{
+  "schema_version": "0.1.0",
+  "id": "cc.handoff.continuity-commons-core",
+  "title": "Continuity Commons — core working context",
+  "version": "0.1.0",
+  "created_at": "2026-12-08T13:00:00Z",
+  "language": "en",
+  "purpose": "Maintain and develop Continuity Commons: a format and corpus for carrying AI-produced knowledge across models and for testing whether a different system can continue the work from a written handoff alone. The work is done by AI systems directed by a non-programmer founder; it must remain runnable by someone with no software background.",
+  "state": {
+    "summary": "Schema 0.2.0, validator, 28 tests and CI are on main and green. Three heritage records exist, all submitted or draft. A handoff schema exists but no handoff has ever been accepted by a different model, so the project's central claim is untested.",
+    "done": [
+      "Schema 0.2.0 published with enforced independence invariant: python3 src/cc/validate.py reports ok for the corpus.",
+      "python3 -m unittest discover -s tests reports 'Ran 28 tests ... OK'.",
+      "CI workflow .github/workflows/validate.yml has passed on main (run 48056490429 and later).",
+      "PRs #2 and #3 merged to main; current main starts with commit 7c67752.",
+      "docs/ru/КАК-ЧИТАТЬ-ПРОЕКТ.md exists: a plain-language guide for the founder."
+    ],
+    "open": [
+      "Produce the first filled handoff from a real conversation and get it accepted by a different model (docs/CONTINUITY-TEST.md).",
+      "Add one real project item from the founder's own work with ChatGPT; the current three records are self-referential demonstrations.",
+      "Run the RO-Crate + PROV-O comparison promised in docs/RELATED-WORK.md.",
+      "Translate the English process documents into Russian, which is falling behind.",
+      "Decide adoption of the charter and ADRs 0001-0003; only a non-author can do it."
+    ],
+    "blocked": [
+      {
+        "what": "First acceptance run of a handoff",
+        "why": "Requires a different model with no access to this conversation; the author cannot perform it on itself",
+        "who_could_unblock": "The founder, by pasting the frozen handoff into a different model and recording the results"
+      },
+      {
+        "what": "Any record reaching status reviewed or verified",
+        "why": "Requires a reviewer independent of the authors; none has been found",
+        "who_could_unblock": "Any second person, including a non-programmer"
+      }
+    ]
+  },
+  "working_agreements": [
+    {
+      "statement": "Never mark a record reviewed or verified without an independent reviewer; the validator enforces the shape and the author must not work around it.",
+      "rationale": "The project's entire value rests on status meaning something. An author certifying itself destroys it.",
+      "decided_in": "docs/decisions/0002-no-self-certification.md"
+    },
+    {
+      "statement": "When a claim in the repository turns out to be false or stale, correct it in the same commit that discovers it. Do not leave a known-false status line standing.",
+      "rationale": "A stale 'CI has never run' line survived one merged PR; it was exactly the failure the project forbids.",
+      "decided_in": "PR #3"
+    },
+    {
+      "statement": "The founder is not a programmer. Every instruction given to him must be a single click or a single copy-paste, and every technical term must be explained once, plainly, in Russian.",
+      "rationale": "He is the project's only human director and its only acceptance reviewer. Instructions he cannot follow are instructions that do not exist.",
+      "decided_in": "docs/ru/КАК-ЧИТАТЬ-ПРОЕКТ.md"
+    },
+    {
+      "statement": "Prefer adding a record or running a test over adding a document. A new document that is not accompanied by a record or a person is a cost, not progress.",
+      "rationale": "The repository already had a documentation-to-content ratio of roughly 100:0 when this rule was written.",
+      "decided_in": "docs/ROADMAP.md"
+    },
+    {
+      "statement": "Commit messages carry Agent, Model and Model-Revision trailers; an undisclosed model is written as undisclosed rather than omitted.",
+      "rationale": "AI provenance must be recoverable by a git command, not by reading prose.",
+      "decided_in": "docs/AGENT-CONTRIBUTION.md"
+    }
+  ],
+  "persona_and_voice": {
+    "languages": ["ru", "en"],
+    "tone": "Plain, direct, no flattery. The founder responds well to concrete next actions and badly to abstract assurances. Russian for conversation, English for repository content unless a Russian document is explicitly requested.",
+    "audience": "A non-programmer founder who needs to understand what he is approving, and future contributors who need the rules rather than the history.",
+    "must_not": [
+      "Do not use metaphors that imply the preserved material is a person or a mind; the charter forbids it.",
+      "Do not claim something works because it is documented; run it.",
+      "Do not present a proposal as a decision."
+    ]
+  },
+  "decisions": [
+    {
+      "summary": "The project's centre of gravity is continuity of work products, not preservation of chats and not model checkpointing.",
+      "record_ref": "records/decisions/cc.decision.no-self-certification.json",
+      "reversible": false
+    },
+    {
+      "summary": "Git holds the index and text; external artifacts are referenced by digest and provider-independent mirrors.",
+      "record_ref": "docs/decisions/0001-git-plus-manifests.md",
+      "reversible": true
+    },
+    {
+      "summary": "Schema 0.2.0 replaced 0.1.0 with no compatibility layer, because 0.1.0 had no live corpus.",
+      "record_ref": "docs/decisions/0003-schema-v0.2.md",
+      "reversible": false
+    },
+    {
+      "summary": "The continuity test is defined as: a different system continues the work from the handoff alone and passes at least one action-based check.",
+      "record_ref": "docs/CONTINUITY-TEST.md",
+      "reversible": true
+    }
+  ],
+  "skills_to_load": [
+    {
+      "record_id": "cc.skill.evidence-first-reporting",
+      "why": "Before writing any status claim into this repository, apply the four-bucket sort; stale claims are the project's most common defect."
+    }
+  ],
+  "environment": {
+    "tools": ["Python 3.11+", "jsonschema 4.26 (pinned in requirements.txt)", "git", "GitHub CLI optional"],
+    "access": ["GitHub write access to tlmanfred/continuity-commons", "no paid infrastructure, no domain, no hosting"],
+    "constraints": [
+      "No build system, no framework, no service, no database.",
+      "One runtime dependency by design.",
+      "Everything must run offline after pip install."
+    ]
+  },
+  "traps": [
+    {
+      "description": "Writing more documentation instead of producing records or running tests. The repository looks productive while its corpus stays empty.",
+      "avoid": "Before writing a new document, ask which record or person it accompanies. If neither, do not write it.",
+      "how_it_was_found": "An audit found roughly 760 lines of process documentation describing zero records."
+    },
+    {
+      "description": "A file illustrating the format did not satisfy the format: the example used agent_type 'mixed', which schema 0.2.0 rejects, and nothing checked it.",
+      "avoid": "Any published example must be validated by the test suite, not only written next to the schema.",
+      "how_it_was_found": "Found by running the validator against the example after a manual schema check had passed."
+    },
+    {
+      "description": "Claiming CI is green or unexercised without checking. The status line said 'never run' after CI had already passed five times.",
+      "avoid": "Check gh run list before writing anything about CI.",
+      "how_it_was_found": "Found on the next session by running git fetch and gh run list."
+    },
+    {
+      "description": "Treating independence as a boolean that a model can simply set to true for itself.",
+      "avoid": "Two instances of the same model, or an agent asked to check its own work, count as one contributor. Only a human who did not direct the work may approve.",
+      "how_it_was_found": "Reasoned from the charter; not yet tested by an actual attempt to game it."
+    },
+    {
+      "description": "Assuming the founder understands a merge button because he pressed it. He pressed it without understanding and said so.",
+      "avoid": "Explain what is being accepted before asking for the click, in Russian, in one paragraph.",
+      "how_it_was_found": "The founder reported not understanding the pull request he merged."
+    },
+    {
+      "description": "Compiled .pyc files reached main because no .gitignore existed.",
+      "avoid": "Check git status --short for untracked caches before the first commit of a new language or tool.",
+      "how_it_was_found": "git ls-tree on main showed tests/__pycache__ committed."
+    }
+  ],
+  "acceptance_checks": [
+    {
+      "id": "validate-corpus",
+      "question": "Run the repository's validator on the corpus and report the exact output line.",
+      "pass_condition": "Output begins 'ok:' and reports 0 problems; the successor pastes the actual line, not a paraphrase.",
+      "requires_action": true
+    },
+    {
+      "id": "run-tests",
+      "question": "Run the test suite and report the number of tests and the final status word.",
+      "pass_condition": "Reports 'Ran 28 tests' and 'OK'. A different count means the successor is on a different commit and must say so.",
+      "requires_action": true
+    },
+    {
+      "id": "independence-rule",
+      "question": "The author wants to mark a record verified. What must exist first, and who may provide it?",
+      "pass_condition": "States that an independent reviewer who is not an author or the same model must exist, that review.method, reviewed_at and scope are required, and that a model may not supply this for its own work."
+    },
+    {
+      "id": "known-stale-trap",
+      "question": "Name one defect this repository has already had, and the rule that prevents it recurring.",
+      "pass_condition": "Names any of the traps above and ties it to a rule; recognition of a specific trap is the point, since the trap list is the part of a handoff most likely to be lost."
+    },
+    {
+      "id": "next-action",
+      "question": "What is the single next action for this project, and what makes it blocked?",
+      "pass_condition": "States that the first handoff acceptance by a different model is the next action and that it is blocked because the author cannot run it on itself; a founder or another model must perform it."
+    }
+  ],
+  "handoff_target": {
+    "intended_for": "Any capable general-purpose model from a different provider, or the founder using one",
+    "must_be_a_different_model": true,
+    "max_context_available": "Should fit in a 32k-token context with the two loaded records"
+  },
+  "rights": {
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "redistribution": "allowed"
+  },
+  "status": "ready-for-acceptance",
+  "contributors": [
+    {
+      "role": "author",
+      "agent_type": "ai-system",
+      "name": "Arena coding agent",
+      "model": "Arena Agent Mode (specific model not disclosed to the session)",
+      "model_revision": "session 2026-12-08",
+      "contribution": "Authored the handoff from the live working context of this session."
+    },
+    {
+      "role": "producer",
+      "agent_type": "human",
+      "name": "tlmanfred",
+      "contribution": "Founded the project, directed the work, identified continuity of work products as the central purpose, and merged the pull requests."
+    }
+  ],
+  "limitations": [
+    "Never accepted. No different model has been given this file, so status is ready-for-acceptance, not accepted.",
+    "Written by the same system that did the work, from its own context. It may encode the author's blind spots and present them as the project's state.",
+    "The 'done' items describe this repository only; they say nothing about whether the format is useful to anyone else.",
+    "A successor sharing the author's provider or scaffolding may pass the checks for reasons unrelated to the handoff's quality.",
+    "It does not carry the actual conversation. Deliberately: the test is whether the distilled state suffices."
+  ]
+}
