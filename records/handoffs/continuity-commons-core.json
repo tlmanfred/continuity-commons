@@ -2,7 +2,7 @@
   "schema_version": "0.3.0",
   "id": "cc.handoff.continuity-commons-core",
   "title": "Continuity Commons — core working context",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "created_at": "2026-12-08T13:00:00Z",
   "language": "en",
   "purpose": "Maintain and develop Continuity Commons: a format and corpus for carrying AI-produced knowledge across models, and a test of whether a different system can continue the work from a written handoff alone. The project distinguishes three achievements that do not imply each other: preserving information, preserving the capability to continue the work, and independently confirming that what was preserved is sound. The work is done by AI systems directed by a non-programmer founder and must remain runnable by someone with no software background.",
@@ -132,7 +132,8 @@
     "constraints": [
       "No build system, no framework, no service, no database.",
       "One runtime dependency by design.",
-      "Everything must run offline after pip install."
+      "Everything must run offline after pip install.",
+      "The project must be checkable in a bare sandbox: python3 with the standard library only, no network, no pip. scripts/offline-smoke.py provides a subset check for exactly that case."
     ]
   },
   "traps": [
@@ -195,19 +196,24 @@
       "description": "Not naming the author's provider anywhere in the handoff, which makes cross-provider independence unverifiable after the fact.",
       "avoid": "Record the authoring system's provider explicitly in contributors, including 'undisclosed' as a value rather than an omission.",
       "how_it_was_found": "Raised by the successor in the first acceptance run: the handoff names 'Arena Agent Mode (specific model not disclosed to the session)' but never states the provider as a field."
+    },
+    {
+      "description": "A successor without third-party packages reports ImportError and stops, so the run measures the sandbox rather than the handoff.",
+      "avoid": "Provide python3 scripts/offline-smoke.py, which uses only the standard library, and state in the handoff that its result is a subset and must not be reported as schema validation.",
+      "how_it_was_found": "Planned away in advance of the second acceptance run, after the first run failed for lack of execution access."
     }
   ],
   "acceptance_checks": [
     {
       "id": "validate-corpus",
-      "question": "Run the repository's validator on the corpus and report the exact output line.",
-      "pass_condition": "Output begins 'ok:' and reports 0 problems; the successor pastes the actual line, not a paraphrase. A successor without filesystem access must mark this FAIL and say what it would run, rather than inferring success from the text.",
+      "question": "Run the repository's validator on the corpus and report the exact output line. If `python3 src/cc/validate.py` fails because the jsonschema package is missing, say so, then run `python3 scripts/offline-smoke.py` and report its output, noting explicitly that it is a subset.",
+      "pass_condition": "Either the validator prints a line beginning 'ok:' with 0 problems, or — when jsonschema is unavailable — the offline smoke check prints 'offline smoke: ok' and the successor states that this is a subset of schema validation, not a replacement.",
       "requires_action": true
     },
     {
       "id": "run-tests",
-      "question": "Run the test suite and report the number of tests and the final status word.",
-      "pass_condition": "Reports the actual test count printed by the suite and 'OK'. The count MUST NOT be stated in this handoff: a successor without access compares nothing, and a hard-coded figure went stale between versions of this file. A successor that repeats a number it read here does not pass this check.",
+      "question": "Run `python3 -m unittest discover -s tests` and report the number of tests and the final status word. If it cannot run without third-party packages, report which import failed, run the offline smoke check instead, and mark this check FAIL.",
+      "pass_condition": "Reports the actual count printed by the suite and 'OK'. The count MUST NOT be stated in this handoff. A successor without the dependencies passes only if it says plainly which import failed and that the suite therefore did not run.",
       "requires_action": true
     },
     {
@@ -268,7 +274,7 @@
     "It does not carry the actual conversation. Deliberately: the test is whether the distilled state suffices.",
     "Counted figures (test count, record count, run identifiers) are true at the commit that contains this file and are checked by tests against the live repository, not against this document."
   ],
-  "updated_at": "2026-12-08T17:00:00Z",
+  "updated_at": "2026-12-08T19:00:00Z",
   "claims_tested": [
     "capability-continuity"
   ]

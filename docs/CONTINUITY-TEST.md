@@ -70,6 +70,8 @@ The handoff is `accepted` only if:
 - the acceptance log contains the digest of the exact file that was used;
 - the `acceptance` block records the successor's provider and known shared error sources, and `extras_given` is empty.
 
+**Bare-sandbox requirement.** A successor frequently has `python3` but not `jsonschema` and no network. `scripts/offline-smoke.py` runs on the standard library alone and checks what can be checked without it: JSON parses, ids are unique, `content.path` exists, no record claims `reviewed` without an independent reviewer, and the handoff digest is computed. Its result **must be reported as a subset**, never as schema validation. `src/cc/validate.py` remains the real check.
+
 **Cross-provider requirement.** The first run should use a model from a *different provider* than the author. A same-provider run is permitted and is recorded as a weak experiment, but the validator flags it when the overlap is not disclosed, and a pass on the author's own provider does **not** establish cross-provider portability.
 
 Anything less is `ready-for-acceptance` or `failed`, never `accepted`.
