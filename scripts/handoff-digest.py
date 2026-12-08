@@ -6,7 +6,10 @@ over, not from a document that may have drifted.
 
 Usage:
     python3 scripts/handoff-digest.py records/handoffs/continuity-commons-core.json
-    python3 scripts/handoff-digest.py --check   # every documented digest matches
+    python3 scripts/handoff-digest.py --check      # every documented digest matches
+    python3 scripts/handoff-digest.py --check --ref origin/main
+                                                   # ...and the handoff on that ref is
+                                                   # the one the documents describe
 """
 
 from __future__ import annotations
@@ -14,6 +17,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -35,6 +39,12 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("handoff", nargs="?", type=Path, default=DEFAULT)
     parser.add_argument("--check", action="store_true", help="verify documented digests instead of printing")
+    parser.add_argument(
+        "--ref",
+        help="also compare against the file at this git ref, e.g. origin/main. "
+             "This is the check that would have caught the 2026-12-08 mismatch: "
+             "the guidance matched a branch file while the copier read a different ref.",
+    )
     args = parser.parse_args(argv)
 
     if not args.handoff.is_file():
@@ -60,6 +70,25 @@ def main(argv: list[str] | None = None) -> int:
                     file=sys.stderr,
                 )
                 problems += 1
+    if args.ref:
+        try:
+            blob = subprocess.run(
+                ["git", "show", f"{args.ref}:{args.handoff.relative_to(REPO_ROOT)}"],
+                capture_output=True, check=True, cwd=REPO_ROOT,
+            ).stdout
+        except subprocess.CalledProcessError:
+            print(f"error: cannot read the handoff at ref '{args.ref}'", file=sys.stderr)
+            return 2
+        ref_digest = hashlib.sha256(blob).hexdigest()
+        if ref_digest != actual:
+            print(
+                f"[ref-mismatch] '{args.ref}' holds {ref_digest[:12]}… while the working tree holds {actual[:12]}…\n"
+                f"  a person copying the file from '{args.ref}' would hand over different bytes "
+                f"than the documents describe",
+                file=sys.stderr,
+            )
+            problems += 1
+
     if problems:
         return 1
     print("documented handoff digests match the file")

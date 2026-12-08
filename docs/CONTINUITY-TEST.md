@@ -27,6 +27,15 @@ A bundle that satisfies `schemas/session-handoff.schema.json`:
 
 The field that makes this a *test* rather than a *summary* is `acceptance_checks`. A handoff whose checks can all be passed by paraphrasing the handoff has measured nothing.
 
+## Two kinds of run, and what each can establish
+
+| Method | What the successor gets | What a result can establish |
+|---|---|---|
+| `full-control` | The handoff, plus a working copy of the repository or another way to execute | Whether the work can actually be continued. **The only method that can produce `accepted`** |
+| `content-only` | The handoff text only, no files, no execution | Whether the handoff is understandable and self-coherent. Action checks are expected to fail; this is a finding about the design a content-only test cannot separate from a finding about the handoff |
+
+The first run of 2026-12-08 was `content-only` and returned FAIL on both action checks. That is a correct result for that method, and it is why the schema now refuses `accepted` unless `method` is `full-control` and `digest_verified` is true.
+
 ## Procedure
 
 1. **Author the handoff** from the live context. Do not write it after the context is gone: that is archaeology, and it produces a plausible narrative rather than the real state.
@@ -77,4 +86,8 @@ Anything less is `ready-for-acceptance` or `failed`, never `accepted`.
 
 ## Honest status
 
-This procedure has never been run. The first handoff in this repository is `ready-for-acceptance` and sits there until a different model is given it. Until then, the project's central claim is untested, and `docs/PROJECT-STATE.md` says so.
+Run once, on 2026-12-08, in content-only mode. Result: **failed** — no action could be performed, the digest quoted in this document did not match the file on `main`, and the author's provider was not a field. Entry 1 in `records/handoffs/ACCEPTANCE-LOG.md` records it in full, along with the four defects it exposed and the changes made.
+
+What the run did establish: a system from a different provider could read the handoff and answer four of six questions correctly, and independently objected to the two problems the authors had not noticed. That is worth something, and it is not acceptance.
+
+Previously: The first handoff in this repository is `ready-for-acceptance` and sits there until a different model is given it. Until then, the project's central claim is untested, and `docs/PROJECT-STATE.md` says so.

@@ -26,7 +26,7 @@ python3 -m unittest discover -s tests -v
 | `schemas/session-handoff.schema.json` | JSON Schema 0.2.0 для передачи |
 | `schemas/heritage-record.schema.json` | JSON Schema 0.2.0 для записи наследия |
 | `src/cc/validate.py` | Валидатор: схема плюс межзаписные инварианты |
-| `tests/` | 49 тестов; инварианты и есть спецификация |
+| `tests/` | 55 тестов; инварианты и есть спецификация |
 | `records/` | Живой корпус — небольшой и честный насчёт этого |
 | `docs/decisions/` | Записи архитектурных решений (все пока *предложены*) |
 | `docs/RELATED-WORK.md` | Чем это отличается от PROV-O, RO-Crate, Croissant, SPDX |
