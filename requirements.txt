@@ -1,0 +1,4 @@
+# Pinned runtime dependencies for the validator and tests.
+# Keep this list minimal: the validator is meant to be runnable by a stranger
+# with one command, and every dependency is a future bit-rot risk.
+jsonschema==4.26.0

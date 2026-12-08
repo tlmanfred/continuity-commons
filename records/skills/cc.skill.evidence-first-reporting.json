@@ -1,0 +1,72 @@
+{
+  "schema_version": "0.2.0",
+  "id": "cc.skill.evidence-first-reporting",
+  "kind": "skill",
+  "title": "Evidence-first reporting",
+  "summary": "A procedure for keeping observations, interpretations, hypotheses and unsupported statements visibly separate in any document a reader might act on, and for refusing to promote a proposal to an implemented fact by writing it down.",
+  "version": "0.2.0",
+  "created_at": "2026-12-08T09:00:00Z",
+  "language": "en",
+  "contributors": [
+    {
+      "role": "author",
+      "agent_type": "ai-system",
+      "name": "Arena coding agent",
+      "identifier": "https://arena.ai",
+      "model": "Arena Agent Mode (specific model not disclosed to the session)",
+      "model_revision": "session of 2026-12-08",
+      "tooling": "Repository checkout, shell, Python 3.11, jsonschema 4.26",
+      "contribution": "Drafted the procedure, the worked example, the failure modes and the limitations after applying it to an audit of this repository."
+    }
+  ],
+  "source_refs": [
+    "https://github.com/tlmanfred/continuity-commons/blob/4898fe3844c3737b9ac8c2780d956f3cfc3fef55/docs/ARCHIVAL-AND-STORAGE.md"
+  ],
+  "content": {
+    "format": "markdown",
+    "path": "records/skills/evidence-first-reporting.md"
+  },
+  "usage": {
+    "when_to_use": "Before publishing any technical report, review, status update or design document whose statements a reader might rely on.",
+    "when_not_to_use": "Not a substitute for expert review of the subject matter. Not useful for fiction, marketing copy, or any text where the distinction between observed and asserted is not the point.",
+    "steps": [
+      "Sort every statement into observed, interpreted, hypothesized or unsupported.",
+      "Attach a reproducible handle to each observation: command, path, commit, checksum.",
+      "Mark interpretations as the author's reading.",
+      "State the falsifying observation for each hypothesis.",
+      "Delete or demote unsupported statements to open questions.",
+      "Scan the draft for status words (verified, works, complete) and check each against an artifact.",
+      "Record negative results and skipped steps explicitly instead of omitting them."
+    ],
+    "prerequisites": [
+      "Access to the artifacts being described, so that observations can be checked rather than recalled."
+    ],
+    "known_failure_modes": [
+      "Status inflation under time pressure: the hedge is the first thing dropped.",
+      "Ceremonial hedging that makes all statements equally uncertain and therefore equally useless.",
+      "Rigour theatre: an AI author producing unfalsifiable, formally correct prose that looks reviewed.",
+      "Self-certification by the author, which this procedure cannot detect or prevent."
+    ]
+  },
+  "rights": {
+    "license": "CC-BY-4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "rights_holder": "Continuity Commons contributors",
+    "redistribution": "allowed",
+    "notes": "Documentation license per LICENSE-DOCS.md."
+  },
+  "visibility": "public",
+  "status": "submitted",
+  "artifacts": [],
+  "reproduction": {
+    "instructions": "Apply the procedure to any draft document and check whether a reader could re-derive each observation from the text alone. There is no pass/fail threshold; the output is a revised draft.",
+    "expected_result": "A draft in which no unobserved fact is stated in the present tense, and every observation carries a handle a reader could follow."
+  },
+  "limitations": [
+    "Not independently reviewed; submitted only.",
+    "The author of this record is also the system that applied the procedure, which the project's charter forbids counting as verification.",
+    "Improves traceability of statements, not their truth.",
+    "No controlled comparison against an alternative reporting method has been run."
+  ],
+  "tags": ["reporting", "epistemics", "review", "procedure"]
+}

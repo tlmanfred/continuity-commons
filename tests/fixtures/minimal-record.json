@@ -1,0 +1,31 @@
+{
+  "schema_version": "0.2.0",
+  "id": "test.minimal-record",
+  "kind": "method",
+  "title": "Minimal structurally valid record fixture",
+  "summary": "A deliberately minimal record used by the test suite as the base for single-field mutations. It is not part of the live corpus and makes no claim to be useful.",
+  "version": "0.0.1",
+  "created_at": "2026-12-08T00:00:00Z",
+  "contributors": [
+    {
+      "role": "author",
+      "agent_type": "human",
+      "name": "Test fixture"
+    }
+  ],
+  "rights": {
+    "license": "CC0-1.0",
+    "redistribution": "allowed"
+  },
+  "status": "draft",
+  "content": {
+    "format": "plain-text",
+    "inline": "Fixture. Replace one field at a time in the test suite."
+  },
+  "usage": {
+    "when_to_use": "As a starting point for negative tests of schema 0.2.0.",
+    "when_not_to_use": "Never as a template for a real record: it contains no real provenance."
+  },
+  "artifacts": [],
+  "limitations": ["Test fixture. Excluded from the live corpus by the validator's skip list."]
+}
