@@ -77,9 +77,17 @@ Everything else is composition of existing standards. That is deliberate. If it 
 
 Start with `docs/ru/КАК-ЧИТАТЬ-ПРОЕКТ.md` (Russian): what a repository, branch, pull request and CI actually are, what the green merge button did, and what is and is not required of a founder who does not write code.
 
-## Status
+## Status: concluded
 
-Initial, pre-adoption. The schemas, the ADRs, and the process documents are **proposals**. Nothing here is `verified`: the review required to claim that has not happened, and cannot be performed by the authors. See `docs/PROJECT-STATE.md` for the exact list of what is done and what is not.
+Four acceptance attempts were made. All failed, and the claim this repository was built around was never established. The line of work is concluded: `docs/decisions/0004-conclusion-of-the-experiment.md`, `records/negative-results/`.
+
+What remains is a public, honest record of what was tried, what broke, and why. If someone picks this up, the failure record is the place to start — not the schema.
+
+The one finding worth keeping:
+
+> An AI author reliably produces artifacts that assert plausibly and verify poorly, and cannot detect the gap from the inside. Only a party with no stake and a different context found the defects, and only when asked to do something that could fail.
+
+Pre-adoption details: The schemas, the ADRs, and the process documents are **proposals**. Nothing here is `verified`: the review required to claim that has not happened, and cannot be performed by the authors. See `docs/PROJECT-STATE.md` for the exact list of what is done and what is not.
 
 ## Licensing
 

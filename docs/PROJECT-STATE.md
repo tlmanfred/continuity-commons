@@ -12,7 +12,7 @@ Environment: CPython 3.11.2 on Linux 6.1.158 x86_64 (glibc 2.36), jsonschema 4.2
 |---|---|---|
 | Schema is a valid Draft 2020-12 schema | `python3 src/cc/validate.py` | passes; `Draft202012Validator.check_schema` clean |
 | Corpus and handoffs validate | `python3 src/cc/validate.py` | `ok: 4 record(s) checked, 0 problem(s)` |
-| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 59 tests ... OK` |
+| Test suite | `python3 -m unittest discover -s tests -v` | `Ran 60 tests ... OK` |
 | Schema index is current | `python3 scripts/update-schema-index.py --check` | `schema index is current` |
 | CI workflow runs on every push and PR | Actions → `validate` | **green**: recorded runs on 2026-12-08 include the merges to `main` of PR #2 (48056490429), #3 (48058133371) and #4 (48059927550) |
 
@@ -51,7 +51,7 @@ This is deliberately the least protected part of the repository: it is a JSON fi
 
 - Schema 0.2.0: contributors with model identity, content, claims, usage, enforced independence and supersession, immutable `$id`, lowercase digests. Rationale in `docs/decisions/0003-schema-v0.2.md`.
 - Validator with six cross-record invariants that JSON Schema cannot express on its own.
-- 59-test suite; each test mutates one field so a failure names the invariant.
+- 60-test suite; each test mutates one field so a failure names the invariant.
 - CI workflow: index check, validator, tests, credential grep.
 - First live corpus: one skill, one evaluation, one decision record. All three `submitted` or `draft`.
 - Handoff schema 0.2.0 and the first handoff bundle, with an acceptance log that is empty by construction.

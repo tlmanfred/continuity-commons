@@ -336,6 +336,26 @@ class DocumentationConsistencyTests(unittest.TestCase):
             )
 
 
+class SchemaConsistencyTests(unittest.TestCase):
+    """The two schemas must not require and forbid the same fact.
+
+    Found on 2026-12-08 while executing compose-new-record: `provider` was
+    mandatory for contributors in the handoff schema and rejected by the
+    heritage schema, so every correct AI-authored record failed validation.
+    """
+
+    def test_provider_is_not_required_by_one_schema_and_forbidden_by_the_other(self):
+        heritage = json.loads((REPO_ROOT / "schemas" / "heritage-record.schema.json").read_text(encoding="utf-8"))
+        handoff = json.loads((REPO_ROOT / "schemas" / "session-handoff.schema.json").read_text(encoding="utf-8"))
+        heritage_props = heritage["properties"]["contributors"]["items"].get("properties", {})
+        handoff_props = handoff["properties"]["contributors"]["items"].get("properties", {})
+        for field in ("provider",):
+            self.assertFalse(
+                field in handoff_props and field not in heritage_props,
+                f"'{field}' is accepted by the handoff schema but forbidden by the heritage schema",
+            )
+
+
 class LiveCorpusTests(unittest.TestCase):
     def test_repository_corpus_is_valid(self):
         result = subprocess.run(
