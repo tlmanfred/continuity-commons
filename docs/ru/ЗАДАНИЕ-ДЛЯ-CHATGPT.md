@@ -9,7 +9,7 @@
 **Точка невозврата.** Файл передачи в этой версии имеет отпечаток:
 
 ```
-ecd0703be951cf78f59446a84cf1ac29eb03500fa75b0da4c2c84cc8a1c25827
+8e775dd04104941e12c4d464db68bef6d795c47ba2ed425e89f82db171fc1813
 ```
 
 **Важно:** прогон имеет смысл только после того, как ветка этой версии влита в `main`. Если ты копируешь файлы с сайта GitHub, копируй их с `main` и **сначала** проверь, что в окне ChatGPT (шаг 4) отпечаток совпал. Если не совпал — стоп, напиши мне.
@@ -77,7 +77,7 @@ records/handoffs/continuity-commons-core.json.
     python3 -c "import hashlib;print(hashlib.sha256(open('records/handoffs/continuity-commons-core.json','rb').read()).hexdigest())"
 
 Сверь его с полем handoff_digest внутри acceptance-блока, если он там есть,
-и с отпечатком ecd0703be951cf78f59446a84cf1ac29eb03500fa75b0da4c2c84cc8a1c25827.
+и с отпечатком 8e775dd04104941e12c4d464db68bef6d795c47ba2ed425e89f82db171fc1813.
 Если отпечатки не совпадают — остановись и напиши, какие именно значения
 получены.
 

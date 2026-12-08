@@ -64,6 +64,17 @@ The successor also volunteered a technical objection, unprompted: that the diges
 - Not established: anything about cross-provider portability, beyond the fact that a different provider's system read the text and answered four of six questions sensibly.
 - **Not established: independent verification of anything.** The successor is not an independent verifier of this repository. The founder directed the work; the successor had no access to it.
 
+### Subsequent finding (2026-12-08, third review)
+
+A third run of the successor against a ZIP of `main` confirmed two of the defects above were fixed, and found four more, all in the documentation rather than the code:
+
+- `README.md` still said no model had received the handoff, while this log held two attempts;
+- `state.open` still described the first acceptance as pending;
+- several records, this log included, were dated **2026-12-09** — one day in the future;
+- `compose-new-record` was not attempted.
+
+The date error is the most serious of the four because it is exactly the failure this project exists to prevent: a value filled in by guess, presented as a fact, inside an artifact whose only job is to be accurate. It was found by a successor reading the files, not by the author, and not by any test. A test now checks that the log's entry dates match the handoff's `created_at` day.
+
 ### Changes made because of this entry
 
 - Handoff version 0.2.1: `run-tests` no longer states a count; a new check `claim-authorship` requires the successor to report that the author's provider is absent and mark it FAIL.
@@ -76,7 +87,7 @@ This entry was written by the same system that authored the handoff and the chec
 
 ---
 
-## Entry 2 — 2026-12-09 — FAIL (execution run, timeout, contaminated, one check defective)
+## Entry 2 — 2026-12-08 — FAIL (execution run, timeout, contaminated, one check defective)
 
 **Outcome:** `failed`. This is the first run in which the successor could execute code and compute the digest itself.
 
@@ -124,6 +135,17 @@ Partly, and less than it looks.
 2. **Stale state inside the handoff.** `state.summary` said "28 tests", `state.done` said "Ran 42 tests", while 55 were discovered — in the same artifact whose job is to carry accurate state, on a branch whose CI guarded those numbers in the *project documents* only. The guard covered part of the documentation and not the artifact.
 3. **The suite is too slow for a chat sandbox.** 57 tests shelling out repeatedly take ~10 s here and can exceed a per-command timeout elsewhere, producing a FAIL that measures the sandbox rather than the code.
 4. **`requires_action` is too weak a bar.** "Run an existing script" satisfies it. Continuing work should require producing something that did not exist before, with the result checked.
+
+### Subsequent finding (2026-12-08, third review)
+
+A third run of the successor against a ZIP of `main` confirmed two of the defects above were fixed, and found four more, all in the documentation rather than the code:
+
+- `README.md` still said no model had received the handoff, while this log held two attempts;
+- `state.open` still described the first acceptance as pending;
+- several records, this log included, were dated **2026-12-09** — one day in the future;
+- `compose-new-record` was not attempted.
+
+The date error is the most serious of the four because it is exactly the failure this project exists to prevent: a value filled in by guess, presented as a fact, inside an artifact whose only job is to be accurate. It was found by a successor reading the files, not by the author, and not by any test. A test now checks that the log's entry dates match the handoff's `created_at` day.
 
 ### Changes made because of this entry
 
